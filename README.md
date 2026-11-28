@@ -125,7 +125,7 @@ Startup refreshes the stored catalog when the bundled file adds coin values that
 Storage lacks; otherwise upload the file and call `reload_master_data`.
 
 Every response containing `garden` adds a computed, never-persisted
-`plant.coins` object: `available`, `nextAt` (Unix seconds, `0` when full),
+`plant.coins` object: `available`, `nextAt` (Unix seconds of the next coin, also before the plant is ready; `0` when full or when the plant cannot produce coins),
 `value`, `max`, `intervalSeconds`, `collected`. Pending coin ids are
 `collected + 1` … `collected + available`.
 

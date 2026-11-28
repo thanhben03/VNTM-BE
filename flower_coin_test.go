@@ -28,7 +28,7 @@ func TestComputeCoinState(t *testing.T) {
 		want     int
 		wantNext int64
 	}{
-		{"not ready", 1059, nil, nil, 0, 0},
+		{"not ready", 1059, nil, nil, 0, 1065},
 		{"just ready", 1060, nil, nil, 0, 1065},
 		{"one", 1065, nil, nil, 1, 1070},
 		{"eight", 1104, nil, nil, 8, 1105},

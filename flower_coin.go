@@ -40,7 +40,8 @@ func coinAccrual(plant *PotPlant, def FlowerDefinition, now int64) (available in
 	}
 	if now < start {
 		if plant.CoinAccrualAt < 1 {
-			return 0, start, false
+			// Not ready yet: nothing pending, but the first coin time is known.
+			return 0, start, true
 		}
 		// Clock went backwards (node skew / NTP step): keep what is already banked.
 		banked := plant.CoinBanked
