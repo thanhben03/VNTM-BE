@@ -369,9 +369,17 @@ func gardenHarvestPlant(g *PlayerGarden, slotID string, nowUnix int64) (harvestR
 	if err != nil {
 		return harvestReward{}, err
 	}
+	coinCount := collectAllCoins(plant, def, nowUnix)
 	g.Placements[idx].Plant = nil
 	g.Placements = normalizeGardenPlacements(g.Placements)
-	return harvestReward{ItemID: def.RewardItemID, Quantity: def.RewardQuantity, ExpReward: def.ExpReward, BugReward: bugReward}, nil
+	return harvestReward{
+		ItemID:     def.RewardItemID,
+		Quantity:   def.RewardQuantity,
+		ExpReward:  def.ExpReward,
+		BugReward:  bugReward,
+		CoinCount:  coinCount,
+		CoinAmount: coinCount * def.CoinValue,
+	}, nil
 }
 
 func gardenDestroyDeadPlant(g *PlayerGarden, slotID string, nowUnix int64) error {

@@ -156,3 +156,56 @@ func TestCollectFlowerCoinRPC(t *testing.T) {
 		})
 	}
 }
+
+func TestHarvestCollectsAllCoins(t *testing.T) {
+	withRoseCoinValue(t, 3)
+	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "player")
+
+	t.Run("ten coins", func(t *testing.T) {
+		store, _ := newCoinStore(t, nil, nowUnixSeconds())
+		raw, err := HarvestPlantInPotRPC(ctx, fertilizerLogger{}, nil, store, `{"slotId":"0_0"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var resp harvestPlantResponse
+		if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+			t.Fatal(err)
+		}
+		if resp.CoinReward == nil || resp.CoinReward.Count != 10 || resp.CoinReward.Amount != 30 {
+			t.Fatalf("coinReward wrong: %s", raw)
+		}
+		if len(store.wallets) != 1 || store.wallets[0].Changeset["coin"] != 30 || resp.Resources.Coin != 130 {
+			t.Fatalf("wallet not credited: %#v / %s", store.wallets, raw)
+		}
+		if len(store.writes) != 3 || store.writes[0].Version != "i1" || store.writes[1].Version != "g1" || store.writes[2].Version != "r1" {
+			t.Fatalf("missing atomic version checks: %#v", store.writes)
+		}
+	})
+
+	t.Run("zero coins", func(t *testing.T) {
+		now := nowUnixSeconds()
+		store, _ := newCoinStore(t, func(p *PotPlant) { p.GrowthStartedAt = now - 60 }, now)
+		raw, err := HarvestPlantInPotRPC(ctx, fertilizerLogger{}, nil, store, `{"slotId":"0_0"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var resp harvestPlantResponse
+		if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+			t.Fatal(err)
+		}
+		if resp.CoinReward != nil || len(store.wallets) != 0 {
+			t.Fatalf("zero-coin harvest touched wallet: %s / %#v", raw, store.wallets)
+		}
+	})
+
+	t.Run("stale plantedAt", func(t *testing.T) {
+		store, g := newCoinStore(t, nil, nowUnixSeconds())
+		payload := fmt.Sprintf(`{"slotId":"0_0","plantedAt":%d}`, g.Placements[0].Plant.PlantedAt-1)
+		if _, err := HarvestPlantInPotRPC(ctx, fertilizerLogger{}, nil, store, payload); err == nil {
+			t.Fatal("stale harvest accepted")
+		}
+		if store.multiCalls != 0 || len(store.writes) != 0 {
+			t.Fatal("stale harvest wrote state")
+		}
+	})
+}
