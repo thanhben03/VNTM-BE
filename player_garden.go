@@ -27,6 +27,11 @@ type PotPlant struct {
 	Disease                *PlantDisease `json:"disease,omitempty"`
 	DiseaseOccurred        bool          `json:"diseaseOccurred,omitempty"`
 	DiseaseProtectionUntil int64         `json:"diseaseProtectionUntil,omitempty"`
+	CoinBanked             int           `json:"coinBanked,omitempty"`
+	CoinAccrualAt          int64         `json:"coinAccrualAt,omitempty"`
+	CoinCollected          int           `json:"coinCollected,omitempty"`
+	// Coins is computed for responses only and never persisted.
+	Coins *PlantCoinState `json:"coins,omitempty"`
 }
 
 // SlotPlacement: one occupied slot — pot first, then optional plant from seed.
@@ -356,8 +361,7 @@ func gardenHarvestPlant(g *PlayerGarden, slotID string, nowUnix int64) (harvestR
 		return harvestReward{}, runtime.NewError("plant needs water", 3)
 	}
 
-	harvestAt := float64(plant.GrowthStartedAt+def.GrowSeconds) - plant.GrowthReductionSeconds
-	if float64(nowUnix) < harvestAt {
+	if float64(nowUnix) < plantReadyAt(plant, def) {
 		return harvestReward{}, runtime.NewError("plant is not ready", 3)
 	}
 

@@ -23,6 +23,10 @@ type FlowerDefinition struct {
 	RewardQuantity int      `json:"rewardQuantity"`
 	ExpReward      int      `json:"expReward,omitempty"`
 	Disease        []string `json:"disease,omitempty"`
+	// Coins under the pot: CoinValue 0 disables them.
+	CoinValue           int   `json:"coinValue,omitempty"`
+	CoinIntervalSeconds int64 `json:"coinIntervalSeconds,omitempty"`
+	CoinMaxPending      int   `json:"coinMaxPending,omitempty"`
 }
 
 const flowerCatalogFileName = "flower_catalog.json"
@@ -109,7 +113,7 @@ func bootstrapFlowerDefinitionsStorage(ctx context.Context, nk runtime.NakamaMod
 		path, fileErr := resolveFlowerCatalogPath()
 		if fileErr == nil {
 			raw, fileDefs, fileErr := readFlowerDefinitionsFile(path)
-			if fileErr == nil && flowerDefinitionsNeedExpRewardRefresh(storageDefs, fileDefs) {
+			if fileErr == nil && (flowerDefinitionsNeedExpRewardRefresh(storageDefs, fileDefs) || flowerDefinitionsNeedCoinRefresh(storageDefs, fileDefs)) {
 				if err := writeFlowerDefinitionsStorage(ctx, nk, string(raw)); err != nil {
 					return err
 				}
@@ -240,6 +244,23 @@ func validateFlowerDefinitions(defs []FlowerDefinition) ([]FlowerDefinition, err
 		}
 		if def.ExpReward < 0 {
 			return nil, fmt.Errorf("flowers[%d].expReward cannot be negative", i)
+		}
+		if def.CoinValue < 0 {
+			return nil, fmt.Errorf("flowers[%d].coinValue cannot be negative", i)
+		}
+		if def.CoinIntervalSeconds < 0 {
+			return nil, fmt.Errorf("flowers[%d].coinIntervalSeconds cannot be negative", i)
+		}
+		if def.CoinMaxPending < 0 {
+			return nil, fmt.Errorf("flowers[%d].coinMaxPending cannot be negative", i)
+		}
+		if def.CoinValue > 0 {
+			if def.CoinIntervalSeconds == 0 {
+				def.CoinIntervalSeconds = defaultCoinIntervalSeconds
+			}
+			if def.CoinMaxPending == 0 {
+				def.CoinMaxPending = defaultCoinMaxPending
+			}
 		}
 		if _, ok := seenSeeds[def.SeedItemID]; ok {
 			return nil, fmt.Errorf("duplicate seedItemId %q", def.SeedItemID)
