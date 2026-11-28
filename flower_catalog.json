@@ -7,7 +7,9 @@
       "rewardItemId": "flower_rose",
       "rewardQuantity": 1,
       "expReward": 20,
-      "disease": ["buom"]
+      "disease": [
+        "buom"
+      ]
     },
     {
       "seedItemId": "seed_sunflower",
@@ -16,7 +18,9 @@
       "rewardItemId": "flower_sunflower",
       "rewardQuantity": 1,
       "expReward": 35,
-      "disease": ["chuonchuon"]
+      "disease": [
+        "chuonchuon"
+      ]
     },
     {
       "seedItemId": "seed_tuyetduong",
@@ -25,16 +29,20 @@
       "rewardItemId": "flower_tuyetduong",
       "rewardQuantity": 1,
       "expReward": 25,
-      "disease": ["buom"]
+      "disease": [
+        "buom"
+      ]
     },
     {
-      "seedItemId": "seed_linhsuong",
-      "flowerItemId": "flower_linhsuong",
+      "seedItemId": "seed_ngoctrai",
+      "flowerItemId": "flower_ngoctrai",
       "growSeconds": 60,
-      "rewardItemId": "flower_linhsuong",
+      "rewardItemId": "flower_ngoctrai",
       "rewardQuantity": 1,
       "expReward": 25,
-      "disease": ["buom"]
+      "disease": [
+        "buom"
+      ]
     },
     {
       "seedItemId": "seed_mattroi",
@@ -43,7 +51,9 @@
       "rewardItemId": "flower_mattroi",
       "rewardQuantity": 1,
       "expReward": 25,
-      "disease": ["chuonchuon"]
+      "disease": [
+        "chuonchuon"
+      ]
     },
     {
       "seedItemId": "seed_duahaubiendi",
@@ -52,7 +62,240 @@
       "rewardItemId": "flower_duahaubiendi",
       "rewardQuantity": 1,
       "expReward": 25,
-      "disease": ["buom"]
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_violet",
+      "flowerItemId": "flower_violet",
+      "growSeconds": 10,
+      "rewardItemId": "flower_violet",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_hongvu",
+      "flowerItemId": "flower_hongvu",
+      "growSeconds": 10,
+      "rewardItemId": "flower_hongvu",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_ngoclinh",
+      "flowerItemId": "flower_ngoclinh",
+      "growSeconds": 10,
+      "rewardItemId": "flower_ngoclinh",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_hoahong2",
+      "flowerItemId": "flower_hoahong2",
+      "growSeconds": 10,
+      "rewardItemId": "flower_hoahong2",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_lily",
+      "flowerItemId": "flower_lily",
+      "growSeconds": 10,
+      "rewardItemId": "flower_lily",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_sunny",
+      "flowerItemId": "flower_sunny",
+      "growSeconds": 10,
+      "rewardItemId": "flower_sunny",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_hoavang",
+      "flowerItemId": "flower_hoavang",
+      "growSeconds": 10,
+      "rewardItemId": "flower_hoavang",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_bamboo",
+      "flowerItemId": "flower_bamboo",
+      "growSeconds": 10,
+      "rewardItemId": "flower_bamboo",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_hoalion",
+      "flowerItemId": "flower_hoalion",
+      "growSeconds": 10,
+      "rewardItemId": "flower_hoalion",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_daisy",
+      "flowerItemId": "flower_daisy",
+      "growSeconds": 10,
+      "rewardItemId": "flower_daisy",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_dautinhlinh",
+      "flowerItemId": "flower_dautinhlinh",
+      "growSeconds": 10,
+      "rewardItemId": "flower_dautinhlinh",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_candidate",
+      "flowerItemId": "flower_candidate",
+      "growSeconds": 10,
+      "rewardItemId": "flower_candidate",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_lamanhsa",
+      "flowerItemId": "flower_lamanhsa",
+      "growSeconds": 10,
+      "rewardItemId": "flower_lamanhsa",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_maudon",
+      "flowerItemId": "flower_maudon",
+      "growSeconds": 10,
+      "rewardItemId": "flower_maudon",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_thanhlong",
+      "flowerItemId": "flower_thanhlong",
+      "growSeconds": 10,
+      "rewardItemId": "flower_thanhlong",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_thienngoc",
+      "flowerItemId": "flower_thienngoc",
+      "growSeconds": 10,
+      "rewardItemId": "flower_thienngoc",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_coconut",
+      "flowerItemId": "flower_coconut",
+      "growSeconds": 10,
+      "rewardItemId": "flower_coconut",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_nhatquang",
+      "flowerItemId": "flower_nhatquang",
+      "growSeconds": 10,
+      "rewardItemId": "flower_nhatquang",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_khevang",
+      "flowerItemId": "flower_khevang",
+      "growSeconds": 10,
+      "rewardItemId": "flower_khevang",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_cherry",
+      "flowerItemId": "flower_cherry",
+      "growSeconds": 10,
+      "rewardItemId": "flower_cherry",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
+    },
+    {
+      "seedItemId": "seed_mamxoi",
+      "flowerItemId": "flower_mamxoi",
+      "growSeconds": 10,
+      "rewardItemId": "flower_mamxoi",
+      "rewardQuantity": 1,
+      "expReward": 25,
+      "disease": [
+        "buom"
+      ]
     }
   ]
 }
