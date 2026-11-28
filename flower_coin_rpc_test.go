@@ -14,12 +14,14 @@ import (
 // coinStore records MultiUpdate calls and applies them to the in-memory objects.
 type coinStore struct {
 	harvestBugStorage
-	wallets    []*runtime.WalletUpdate
-	multiCalls int
+	wallets      []*runtime.WalletUpdate
+	multiCalls   int
+	updateLedger bool
 }
 
-func (s *coinStore) MultiUpdate(_ context.Context, _ []*runtime.AccountUpdate, writes []*runtime.StorageWrite, _ []*runtime.StorageDelete, wallets []*runtime.WalletUpdate, _ bool) ([]*api.StorageObjectAck, []*runtime.WalletUpdateResult, error) {
+func (s *coinStore) MultiUpdate(_ context.Context, _ []*runtime.AccountUpdate, writes []*runtime.StorageWrite, _ []*runtime.StorageDelete, wallets []*runtime.WalletUpdate, updateLedger bool) ([]*api.StorageObjectAck, []*runtime.WalletUpdateResult, error) {
 	s.multiCalls++
+	s.updateLedger = updateLedger
 	s.writes, s.wallets = writes, wallets
 	if s.conflict {
 		return nil, nil, errors.New("version conflict")
@@ -136,6 +138,9 @@ func TestCollectFlowerCoinRPC(t *testing.T) {
 					t.Fatalf("retry snapshot wrong: %#v", coins)
 				}
 				return
+			}
+			if store.updateLedger {
+				t.Fatal("per-coin collect must not write a wallet ledger row")
 			}
 			if store.multiCalls != 1 || len(store.wallets) != 1 || store.wallets[0].Changeset["coin"] != 3 {
 				t.Fatalf("wallet not credited: %#v", store.wallets)

@@ -191,3 +191,14 @@ func TestGetPlayerGardenRPCIncludesCoins(t *testing.T) {
 		}
 	}
 }
+
+func TestCoinAccrualKeepsBankedCoinsWhenClockGoesBack(t *testing.T) {
+	plant, def := coinTestPlant(), coinTestDef()
+	plant.CoinBanked, plant.CoinAccrualAt = 9, 2000
+	if got := computeCoinState(plant, def, 1999).Available; got != 9 {
+		t.Fatalf("available %d want 9", got)
+	}
+	if n := collectAllCoins(plant, def, 1999); n != 9 {
+		t.Fatalf("collected %d want 9", n)
+	}
+}

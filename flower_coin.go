@@ -39,7 +39,15 @@ func coinAccrual(plant *PotPlant, def FlowerDefinition, now int64) (available in
 		start = int64(math.Ceil(plantReadyAt(plant, def)))
 	}
 	if now < start {
-		return 0, start, false
+		if plant.CoinAccrualAt < 1 {
+			return 0, start, false
+		}
+		// Clock went backwards (node skew / NTP step): keep what is already banked.
+		banked := plant.CoinBanked
+		if banked > def.CoinMaxPending {
+			banked = def.CoinMaxPending
+		}
+		return banked, now, true
 	}
 	n := int64(plant.CoinBanked) + (now-start)/def.CoinIntervalSeconds
 	if n > int64(def.CoinMaxPending) {

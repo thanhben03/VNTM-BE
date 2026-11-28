@@ -104,7 +104,7 @@ func CollectFlowerCoinRPC(
 				"coinSeq":    plant.CoinCollected,
 			},
 		},
-	}, true)
+	}, false) // no ledger row per coin: taps are frequent and coin logging is out of scope
 	if err != nil {
 		logger.Error("multi update collect coin: %v", err)
 		return "", runtime.NewError("failed to save (retry)", 13)
