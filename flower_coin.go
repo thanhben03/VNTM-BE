@@ -110,3 +110,23 @@ func flowerDefinitionsNeedCoinRefresh(storageDefs []FlowerDefinition, fileDefs [
 	}
 	return false
 }
+
+// decorateGardenCoins returns a deep copy of g with Plant.Coins filled for responses.
+// Call it only after the garden has been persisted: Coins must never reach storage.
+func decorateGardenCoins(g PlayerGarden, now int64) PlayerGarden {
+	out := PlayerGarden{Placements: make([]SlotPlacement, len(g.Placements))}
+	for i, placement := range g.Placements {
+		out.Placements[i] = placement
+		if placement.Plant == nil {
+			continue
+		}
+		plant := *placement.Plant
+		plant.Coins = nil
+		if def, err := flowerDefinitionForSeed(plant.SeedItemID); err == nil {
+			state := computeCoinState(&plant, def, now)
+			plant.Coins = &state
+		}
+		out.Placements[i].Plant = &plant
+	}
+	return out
+}

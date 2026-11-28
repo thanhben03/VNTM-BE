@@ -1,6 +1,14 @@
 package main
 
-import "testing"
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/heroiclabs/nakama-common/api"
+	"github.com/heroiclabs/nakama-common/runtime"
+)
 
 func coinTestDef() FlowerDefinition {
 	return FlowerDefinition{SeedItemID: "seed_rose", GrowSeconds: 60, CoinValue: 3, CoinIntervalSeconds: 5, CoinMaxPending: 10}
@@ -142,6 +150,44 @@ func TestBundledFlowerCatalogHasCoins(t *testing.T) {
 	for _, def := range listFlowerDefinitions() {
 		if def.CoinValue < 1 {
 			t.Fatalf("%s has no coinValue", def.SeedItemID)
+		}
+	}
+}
+
+func TestDecorateGardenCoinsDoesNotMutate(t *testing.T) {
+	now := nowUnixSeconds()
+	g := fertilizerGarden(now)
+	g.Placements[0].Plant.GrowthStartedAt = now - 1000
+	out := decorateGardenCoins(g, now)
+	if out.Placements[0].Plant.Coins == nil || out.Placements[0].Plant.Coins.Available != 10 {
+		t.Fatalf("missing coins: %#v", out.Placements[0].Plant.Coins)
+	}
+	if g.Placements[0].Plant.Coins != nil {
+		t.Fatal("decorate mutated the source garden")
+	}
+}
+
+func TestGetPlayerGardenRPCIncludesCoins(t *testing.T) {
+	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "player")
+	now := nowUnixSeconds()
+	g := fertilizerGarden(now)
+	g.Placements[0].Plant.GrowthStartedAt = now - 1000
+	g.Placements[0].Plant.LastCalculatedAt = now - 1000
+	gr, _ := json.Marshal(g)
+	store := &harvestBugStorage{fertilizerStorage{objects: []*api.StorageObject{{Key: playerGardenKey, Value: string(gr), Version: "g1"}}}}
+	raw, err := GetPlayerGardenRPC(ctx, fertilizerLogger{}, nil, store, "{}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(raw, `"coins":{"available":10`) {
+		t.Fatalf("response lacks coins: %s", raw)
+	}
+	if len(store.writes) == 0 {
+		t.Fatal("expected disease tick write to exercise persistence path")
+	}
+	for _, w := range store.writes {
+		if strings.Contains(w.Value, `"coins"`) {
+			t.Fatalf("coins persisted: %s", w.Value)
 		}
 	}
 }
