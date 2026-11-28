@@ -1,0 +1,158 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/heroiclabs/nakama-common/api"
+	"github.com/heroiclabs/nakama-common/runtime"
+)
+
+// coinStore records MultiUpdate calls and applies them to the in-memory objects.
+type coinStore struct {
+	harvestBugStorage
+	wallets    []*runtime.WalletUpdate
+	multiCalls int
+}
+
+func (s *coinStore) MultiUpdate(_ context.Context, _ []*runtime.AccountUpdate, writes []*runtime.StorageWrite, _ []*runtime.StorageDelete, wallets []*runtime.WalletUpdate, _ bool) ([]*api.StorageObjectAck, []*runtime.WalletUpdateResult, error) {
+	s.multiCalls++
+	s.writes, s.wallets = writes, wallets
+	if s.conflict {
+		return nil, nil, errors.New("version conflict")
+	}
+	for _, w := range writes {
+		for _, o := range s.objects {
+			if o.Key == w.Key {
+				o.Value = w.Value
+				o.Version = "next"
+			}
+		}
+	}
+	var results []*runtime.WalletUpdateResult
+	for _, wu := range wallets {
+		results = append(results, &runtime.WalletUpdateResult{Updated: map[string]int64{"coin": 100 + wu.Changeset["coin"]}})
+	}
+	return nil, results, nil
+}
+
+// withRoseCoinValue makes seed_rose worth value coins for the duration of the test.
+func withRoseCoinValue(t *testing.T, value int) {
+	old := listFlowerDefinitions()
+	t.Cleanup(func() { setFlowerDefinitions(old) })
+	defs := listFlowerDefinitions()
+	for i := range defs {
+		if defs[i].SeedItemID == "seed_rose" {
+			defs[i].CoinValue = value
+		}
+	}
+	setFlowerDefinitions(defs)
+}
+
+func newCoinStore(t *testing.T, mutate func(*PotPlant), now int64) (*coinStore, PlayerGarden) {
+	t.Helper()
+	g := fertilizerGarden(now)
+	plant := g.Placements[0].Plant
+	plant.GrowthStartedAt = now - 1000 // long past ready: 10 coins pending
+	if mutate != nil {
+		mutate(plant)
+	}
+	gr, _ := json.Marshal(g)
+	inv, _ := json.Marshal(PlayerInventory{Items: []InventoryItemStack{}})
+	store := &coinStore{harvestBugStorage: harvestBugStorage{fertilizerStorage{objects: []*api.StorageObject{
+		{Key: playerGardenKey, Value: string(gr), Version: "g1"},
+		{Key: playerInventoryKey, Value: string(inv), Version: "i1"},
+		{Key: playerStateKey, Value: `{"level":1,"exp":0,"walletMigrated":true}`, Version: "r1"},
+	}}}}
+	return store, g
+}
+
+func TestCollectFlowerCoinRPC(t *testing.T) {
+	withRoseCoinValue(t, 3)
+	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "player")
+
+	cases := []struct {
+		name     string
+		mutate   func(*PotPlant)
+		planted  func(PlayerGarden) int64
+		expected int
+		conflict bool
+		wantErr  bool
+		granted  int
+	}{
+		{name: "success", granted: 3},
+		{name: "retry", mutate: func(p *PotPlant) { p.CoinCollected = 1 }, expected: 0, granted: 0},
+		{name: "stale plant", planted: func(g PlayerGarden) int64 { return g.Placements[0].Plant.PlantedAt - 1 }, wantErr: true},
+		{name: "future expected", expected: 5, wantErr: true},
+		{name: "empty", mutate: func(p *PotPlant) { p.GrowthStartedAt = nowUnixSeconds() }, wantErr: true},
+		{name: "conflict", conflict: true, wantErr: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			now := nowUnixSeconds()
+			store, g := newCoinStore(t, tc.mutate, now)
+			store.conflict = tc.conflict
+			planted := g.Placements[0].Plant.PlantedAt
+			if tc.planted != nil {
+				planted = tc.planted(g)
+			}
+			before := store.objects[0].Value
+			payload := fmt.Sprintf(`{"slotId":"0_0","plantedAt":%d,"expectedCollected":%d}`, planted, tc.expected)
+			raw, err := CollectFlowerCoinRPC(ctx, fertilizerLogger{}, nil, store, payload)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got %s", raw)
+				}
+				if store.objects[0].Value != before {
+					t.Fatal("garden changed on rejected collect")
+				}
+				if !tc.conflict && store.multiCalls != 0 {
+					t.Fatal("rejected collect wrote state")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			var resp collectFlowerCoinResponse
+			if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+				t.Fatal(err)
+			}
+			if resp.Granted != tc.granted {
+				t.Fatalf("granted %d want %d: %s", resp.Granted, tc.granted, raw)
+			}
+			coins := resp.Garden.Placements[0].Plant.Coins
+			if coins == nil {
+				t.Fatalf("response lacks coins: %s", raw)
+			}
+			if tc.granted == 0 {
+				if store.multiCalls != 0 {
+					t.Fatal("retry wrote state or granted coins")
+				}
+				if coins.Collected != 1 {
+					t.Fatalf("retry snapshot wrong: %#v", coins)
+				}
+				return
+			}
+			if store.multiCalls != 1 || len(store.wallets) != 1 || store.wallets[0].Changeset["coin"] != 3 {
+				t.Fatalf("wallet not credited: %#v", store.wallets)
+			}
+			if len(store.writes) != 1 || store.writes[0].Key != playerGardenKey || store.writes[0].Version != "g1" {
+				t.Fatalf("garden write missing version check: %#v", store.writes)
+			}
+			var persisted PlayerGarden
+			if err := json.Unmarshal([]byte(store.objects[0].Value), &persisted); err != nil {
+				t.Fatal(err)
+			}
+			if persisted.Placements[0].Plant.CoinCollected != 1 || persisted.Placements[0].Plant.Coins != nil {
+				t.Fatalf("persisted plant wrong: %s", store.objects[0].Value)
+			}
+			if coins.Available != 9 || coins.Collected != 1 || resp.Resources.Coin != 103 {
+				t.Fatalf("response wrong: %s", raw)
+			}
+		})
+	}
+}
