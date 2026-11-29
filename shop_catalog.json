@@ -442,6 +442,420 @@
 				],
 				"desc": "Hạt giống hoa hướng dương dễ trồng, phù hợp cho người chơi mới.",
 				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_violet",
+				"grantType": "seed",
+				"grantItemId": "seed_violet",
+				"nameItem": "Hoa Violet",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa violet dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_tuyetduong",
+				"grantType": "seed",
+				"grantItemId": "seed_tuyetduong",
+				"nameItem": "Hoa Tuyết Dương",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa tuyết dương dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_hongvu",
+				"grantType": "seed",
+				"grantItemId": "seed_hongvu",
+				"nameItem": "Hoa Hồng Vũ",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa hồng vũ dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_ngoclinh",
+				"grantType": "seed",
+				"grantItemId": "seed_ngoclinh",
+				"nameItem": "Hoa Ngọc Linh",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa ngọc linh dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_ngoctrai",
+				"grantType": "seed",
+				"grantItemId": "seed_ngoctrai",
+				"nameItem": "Hoa Ngọc Trai",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa ngọc trai dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_hoahong2",
+				"grantType": "seed",
+				"grantItemId": "seed_hoahong2",
+				"nameItem": "Hoa Hồng 2",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa hồng 2 dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_lily",
+				"grantType": "seed",
+				"grantItemId": "seed_lily",
+				"nameItem": "Hoa Lily",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa lily dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_sunny",
+				"grantType": "seed",
+				"grantItemId": "seed_sunny",
+				"nameItem": "Hoa Sunny",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa sunny dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_hoavang",
+				"grantType": "seed",
+				"grantItemId": "seed_hoavang",
+				"nameItem": "Hoa Vàng",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa vàng dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_bamboo",
+				"grantType": "seed",
+				"grantItemId": "seed_bamboo",
+				"nameItem": "Hoa Vàng",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa vàng dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_hoalion",
+				"grantType": "seed",
+				"grantItemId": "seed_hoalion",
+				"nameItem": "Hoa Lion",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa lion dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_daisy",
+				"grantType": "seed",
+				"grantItemId": "seed_daisy",
+				"nameItem": "Hoa Cúc",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa lion dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_dautinhlinh",
+				"grantType": "seed",
+				"grantItemId": "seed_dautinhlinh",
+				"nameItem": "Hoa Đậu Tinh Linh",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Đậu Tinh Linh dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_candidate",
+				"grantType": "seed",
+				"grantItemId": "seed_candidate",
+				"nameItem": "Hoa Đèn Cầy",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Đèn Cầy dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_lamanhsa",
+				"grantType": "seed",
+				"grantItemId": "seed_lamanhsa",
+				"nameItem": "Hoa Lam Ánh Sa",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Đèn Cầy dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_maudon",
+				"grantType": "seed",
+				"grantItemId": "seed_maudon",
+				"nameItem": "Hoa Mẫu Đơn",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Mẫu Đơn dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_thanhlong",
+				"grantType": "seed",
+				"grantItemId": "seed_thanhlong",
+				"nameItem": "Thanh Long",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống Thanh Long dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_thienngoc",
+				"grantType": "seed",
+				"grantItemId": "seed_thienngoc",
+				"nameItem": "Hoa Thiên Ngọc",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Thiên Ngọc dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_coconut",
+				"grantType": "seed",
+				"grantItemId": "seed_coconut",
+				"nameItem": "Hoa Dừa",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Dừa dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_nhatquang",
+				"grantType": "seed",
+				"grantItemId": "seed_nhatquang",
+				"nameItem": "Hoa Nhật Quang",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Nhật Quang dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_khevang",
+				"grantType": "seed",
+				"grantItemId": "seed_khevang",
+				"nameItem": "Khế Vàng",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống hoa Khế Vàng dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_cherry",
+				"grantType": "seed",
+				"grantItemId": "seed_cherry",
+				"nameItem": "Cherry",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống Cherry dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
+			},
+			{
+				"shopItemId": "seed_mamxoi",
+				"grantType": "seed",
+				"grantItemId": "seed_mamxoi",
+				"nameItem": "Mâm Xôi",
+				"quantity": 1,
+				"coinPrice": 200,
+				"gemPrice": 0,
+				"growthTime": "22:00:00",
+				"harvestQuantity": 100,
+				"waterNeed": "Rất nhiều",
+				"expReward": 10,
+				"attractedBugs": [
+					"bướm"
+				],
+				"desc": "Hạt giống Mâm Xôi dễ trồng, phù hợp cho người chơi mới.",
+				"goldPerHour": 5
 			}
 		],
 		"fertilizer": [
