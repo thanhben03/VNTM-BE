@@ -26,7 +26,8 @@ type FlowerDefinition struct {
 	// Coins under the pot: CoinValue 0 disables them.
 	CoinValue           int   `json:"coinValue,omitempty"`
 	CoinIntervalSeconds int64 `json:"coinIntervalSeconds,omitempty"`
-	CoinMaxPending      int   `json:"coinMaxPending,omitempty"`
+	// CoinMaxPending caps total production per plant. The JSON key is retained for existing catalogs.
+	CoinMaxPending int `json:"coinMaxPending,omitempty"`
 }
 
 const flowerCatalogFileName = "flower_catalog.json"

@@ -28,7 +28,8 @@ func plantReadyAt(plant *PotPlant, def FlowerDefinition) float64 {
 
 // coinAccrual returns the pending count, the start of the current cycle and whether coins accrue at all.
 func coinAccrual(plant *PotPlant, def FlowerDefinition, now int64) (available int, start int64, ok bool) {
-	if def.CoinValue < 1 || def.CoinIntervalSeconds < 1 || def.CoinMaxPending < 1 {
+	remaining := def.CoinMaxPending - plant.CoinCollected
+	if def.CoinValue < 1 || def.CoinIntervalSeconds < 1 || remaining < 1 {
 		return 0, 0, false
 	}
 	if plant.GrowthStartedAt < 1 || plant.Health < 1 {
@@ -45,14 +46,14 @@ func coinAccrual(plant *PotPlant, def FlowerDefinition, now int64) (available in
 		}
 		// Clock went backwards (node skew / NTP step): keep what is already banked.
 		banked := plant.CoinBanked
-		if banked > def.CoinMaxPending {
-			banked = def.CoinMaxPending
+		if banked > remaining {
+			banked = remaining
 		}
 		return banked, now, true
 	}
 	n := int64(plant.CoinBanked) + (now-start)/def.CoinIntervalSeconds
-	if n > int64(def.CoinMaxPending) {
-		n = int64(def.CoinMaxPending)
+	if n > int64(remaining) {
+		n = int64(remaining)
 	}
 	return int(n), start, true
 }
@@ -69,25 +70,20 @@ func computeCoinState(plant *PotPlant, def FlowerDefinition, now int64) PlantCoi
 		return state
 	}
 	state.Available = available
-	if available < def.CoinMaxPending {
+	if available < def.CoinMaxPending-plant.CoinCollected {
 		cycles := int64(available - plant.CoinBanked)
 		state.NextAt = start + (cycles+1)*def.CoinIntervalSeconds
 	}
 	return state
 }
 
-// collectOneCoin removes one pending coin. Collecting from a full pot starts a fresh cycle;
-// otherwise the current spawn schedule is kept.
+// collectOneCoin removes one pending coin and keeps the current spawn schedule.
 func collectOneCoin(plant *PotPlant, def FlowerDefinition, now int64) error {
 	available, start, ok := coinAccrual(plant, def, now)
 	if !ok || available < 1 {
 		return runtime.NewError("no coin available", 9)
 	}
-	if available >= def.CoinMaxPending {
-		plant.CoinAccrualAt = now
-	} else {
-		plant.CoinAccrualAt = now - (now-start)%def.CoinIntervalSeconds
-	}
+	plant.CoinAccrualAt = now - (now-start)%def.CoinIntervalSeconds
 	plant.CoinBanked = available - 1
 	plant.CoinCollected++
 	return nil

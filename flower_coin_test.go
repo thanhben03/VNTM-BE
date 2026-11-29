@@ -71,18 +71,40 @@ func TestCollectOneCoinKeepsScheduleWhenNotFull(t *testing.T) {
 	}
 }
 
-func TestCollectOneCoinRestartsCycleWhenFull(t *testing.T) {
+func TestFlowerCoinLifetimeLimit(t *testing.T) {
+	plant, def := coinTestPlant(), coinTestDef()
+	for i := 1; i <= 10; i++ {
+		now := int64(1060 + 5*i)
+		if err := collectOneCoin(plant, def, now); err != nil {
+			t.Fatalf("collect %d: %v", i, err)
+		}
+	}
+	if got := computeCoinState(plant, def, 99999); got.Available != 0 || got.NextAt != 0 || got.Collected != 10 {
+		t.Fatalf("exhausted plant: %#v", got)
+	}
+	if err := collectOneCoin(plant, def, 99999); err == nil {
+		t.Fatal("collected beyond the lifetime limit")
+	}
+}
+
+func TestHarvestCoinLimitIncludesPreviouslyCollectedCoins(t *testing.T) {
 	plant, def := coinTestPlant(), coinTestDef()
 	if err := collectOneCoin(plant, def, 2000); err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []struct {
-		now  int64
-		want int
-	}{{2000, 9}, {2004, 9}, {2005, 10}} {
-		if got := computeCoinState(plant, def, c.now).Available; got != c.want {
-			t.Fatalf("at %d got %d want %d", c.now, got, c.want)
-		}
+	if got := computeCoinState(plant, def, 99999); got.Available != 9 || got.NextAt != 0 {
+		t.Fatalf("capped plant: %#v", got)
+	}
+	if n := collectAllCoins(plant, def, 99999); n != 9 || plant.CoinCollected != 10 {
+		t.Fatalf("harvested %d, lifetime collected %d", n, plant.CoinCollected)
+	}
+}
+
+func TestCoinLimitAppliesToExistingPlants(t *testing.T) {
+	plant, def := coinTestPlant(), coinTestDef()
+	plant.CoinCollected, plant.CoinBanked, plant.CoinAccrualAt = 12, 9, 2000
+	if got := computeCoinState(plant, def, 99999); got.Available != 0 || got.NextAt != 0 || got.Collected != 12 {
+		t.Fatalf("existing plant: %#v", got)
 	}
 }
 
