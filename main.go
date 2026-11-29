@@ -144,6 +144,10 @@ func InitModule(
 		return err
 	}
 
+	if err := registerDailyGift(initializer); err != nil {
+		return err
+	}
+
 	err = RegisterAuthHooks(initializer)
 	if err != nil {
 		return err
