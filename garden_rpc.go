@@ -34,7 +34,7 @@ func GetPlayerGardenRPC(
 		}
 	}
 
-	raw, err := json.Marshal(g)
+	raw, err := json.Marshal(decorateGardenCoins(g, nowUnixSeconds()))
 	if err != nil {
 		return "", err
 	}
@@ -155,7 +155,7 @@ func PlacePotOnSlotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := placePotResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := placePotResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -276,7 +276,7 @@ func StorePotInInventoryRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := storePotResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := storePotResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -399,7 +399,7 @@ func StoreLayerPotsInInventoryRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := storeLayerPotsResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := storeLayerPotsResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -526,7 +526,7 @@ func PlantSeedInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -631,7 +631,7 @@ func PlantSeedsInPotsRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -699,7 +699,7 @@ func WaterPlantInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := waterPlantResponse{Garden: gardenCopy}
+	out := waterPlantResponse{Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -709,6 +709,13 @@ func WaterPlantInPotRPC(
 
 type harvestPlantPayload struct {
 	SlotID string `json:"slotId"`
+	// PlantedAt is optional; when set it must match the plant in the slot.
+	PlantedAt int64 `json:"plantedAt,omitempty"`
+}
+
+type harvestCoinReward struct {
+	Count  int `json:"count"`
+	Amount int `json:"amount"`
 }
 
 type harvestReward struct {
@@ -716,15 +723,19 @@ type harvestReward struct {
 	ItemID    string              `json:"itemId"`
 	Quantity  int                 `json:"quantity"`
 	ExpReward int                 `json:"expReward,omitempty"`
+	// Pending coins taken with the harvest; reported via harvestPlantResponse.CoinReward.
+	CoinCount  int `json:"-"`
+	CoinAmount int `json:"-"`
 }
 
 type harvestPlantResponse struct {
-	BugReward *InventoryItemStack `json:"bugReward,omitempty"`
-	Inventory PlayerInventory     `json:"inventory"`
-	Garden    PlayerGarden        `json:"garden"`
-	Reward    harvestReward       `json:"reward"`
-	Resources PlayerResources     `json:"resources"`
-	LevelUp   *LevelUpResult      `json:"levelUp,omitempty"`
+	BugReward  *InventoryItemStack `json:"bugReward,omitempty"`
+	Inventory  PlayerInventory     `json:"inventory"`
+	Garden     PlayerGarden        `json:"garden"`
+	Reward     harvestReward       `json:"reward"`
+	Resources  PlayerResources     `json:"resources"`
+	LevelUp    *LevelUpResult      `json:"levelUp,omitempty"`
+	CoinReward *harvestCoinReward  `json:"coinReward,omitempty"`
 }
 
 type destroyDeadPlantPayload struct {
@@ -846,7 +857,7 @@ func TreatPlantDiseaseRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := treatPlantDiseaseResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy, BugReward: bugReward}
+	out := treatPlantDiseaseResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds()), BugReward: bugReward}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -912,6 +923,12 @@ func HarvestPlantInPotRPC(
 	}
 
 	gardenCopy := garden
+	if body.PlantedAt > 0 {
+		if idx := findPlacementIndex(&gardenCopy, body.SlotID); idx >= 0 && gardenCopy.Placements[idx].Plant != nil &&
+			gardenCopy.Placements[idx].Plant.PlantedAt != body.PlantedAt {
+			return "", runtime.NewError("plant changed", 9)
+		}
+	}
 	reward, err := gardenHarvestPlant(&gardenCopy, body.SlotID, nowUnixSeconds())
 	if err != nil {
 		return "", err
@@ -959,7 +976,20 @@ func HarvestPlantInPotRPC(
 		return "", err
 	}
 
-	_, err = nk.StorageWrite(ctx, []*runtime.StorageWrite{
+	var walletUpdates []*runtime.WalletUpdate
+	if reward.CoinAmount > 0 {
+		walletUpdates = []*runtime.WalletUpdate{{
+			UserID:    userID,
+			Changeset: map[string]int64{shopCurrencyCoin: int64(reward.CoinAmount)},
+			Metadata: map[string]interface{}{
+				"source":    "harvest_plant_in_pot",
+				"slotId":    body.SlotID,
+				"coinCount": reward.CoinCount,
+			},
+		}}
+	}
+
+	_, walletResults, err := nk.MultiUpdate(ctx, nil, []*runtime.StorageWrite{
 		{
 			Collection:      playerStateCollection,
 			Key:             playerInventoryKey,
@@ -987,19 +1017,27 @@ func HarvestPlantInPotRPC(
 			PermissionRead:  1,
 			PermissionWrite: 0,
 		},
-	})
+	}, nil, walletUpdates, true)
 	if err != nil {
 		logger.Error("storage write harvest plant: %v", err)
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
+	if len(walletResults) > 0 {
+		resourcesCopy = applyWalletToResources(resourcesCopy, walletResults[0].Updated)
+	}
+	var coinReward *harvestCoinReward
+	if reward.CoinCount > 0 {
+		coinReward = &harvestCoinReward{Count: reward.CoinCount, Amount: reward.CoinAmount}
+	}
 
 	out := harvestPlantResponse{
-		BugReward: reward.BugReward,
-		Inventory: normalizePlayerInventory(invCopy),
-		Garden:    gardenCopy,
-		Reward:    reward,
-		Resources: decoratePlayerResources(resourcesCopy),
-		LevelUp:   levelUp,
+		CoinReward: coinReward,
+		BugReward:  reward.BugReward,
+		Inventory:  normalizePlayerInventory(invCopy),
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		Reward:     reward,
+		Resources:  decoratePlayerResources(resourcesCopy),
+		LevelUp:    levelUp,
 	}
 	raw, err := json.Marshal(out)
 	if err != nil {
@@ -1058,7 +1096,7 @@ func DestroyDeadPlantRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := destroyDeadPlantResponse{Garden: gardenCopy}
+	out := destroyDeadPlantResponse{Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err

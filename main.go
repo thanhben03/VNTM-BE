@@ -100,6 +100,9 @@ func InitModule(
 	if err := initializer.RegisterRpc("harvest_plant_in_pot", HarvestPlantInPotRPC); err != nil {
 		return err
 	}
+	if err := initializer.RegisterRpc("collect_flower_coin", CollectFlowerCoinRPC); err != nil {
+		return err
+	}
 	if err := initializer.RegisterRpc("destroy_dead_plant", DestroyDeadPlantRPC); err != nil {
 		return err
 	}

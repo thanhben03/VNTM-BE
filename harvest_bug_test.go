@@ -23,6 +23,12 @@ func (s *harvestBugStorage) StorageRead(_ context.Context, reads []*runtime.Stor
 	return result, nil
 }
 
+// MultiUpdate delegates to StorageWrite; these tests never credit the wallet.
+func (s *harvestBugStorage) MultiUpdate(ctx context.Context, _ []*runtime.AccountUpdate, writes []*runtime.StorageWrite, _ []*runtime.StorageDelete, _ []*runtime.WalletUpdate, _ bool) ([]*api.StorageObjectAck, []*runtime.WalletUpdateResult, error) {
+	acks, err := s.StorageWrite(ctx, writes)
+	return acks, nil, err
+}
+
 func (*harvestBugStorage) AccountGetId(context.Context, string) (*api.Account, error) {
 	return &api.Account{Wallet: `{}`}, nil
 }
