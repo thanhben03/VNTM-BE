@@ -1,0 +1,8 @@
+[
+  {"itemId": "seed_rose", "quantity": 3},
+  {"itemId": "seed_sunflower", "quantity": 3},
+  {"itemId": "chaudong", "quantity": 1},
+  {"itemId": "fertilizer_15", "quantity": 3},
+  {"itemId": "fertilizer_30", "quantity": 2},
+  {"itemId": "fertilizer_50", "quantity": 1}
+]
