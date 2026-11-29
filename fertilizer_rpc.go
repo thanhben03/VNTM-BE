@@ -159,7 +159,7 @@ func FertilizePlantInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := fertilizePlantResponse{Inventory: normalizePlayerInventory(invCopy), Garden: gardenCopy}
+	out := fertilizePlantResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err

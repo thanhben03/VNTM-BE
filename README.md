@@ -107,6 +107,46 @@ Test with newly planted, watered plants: ticks already processed with the old
 catalog are not replayed. Bug spawning is probabilistic, and plants which have
 already had a disease do not get another during the same crop.
 
+## Flower coins
+
+Coins appear under a pot once its plant is ready to harvest. The server does not
+store individual coins; it computes the pending count from the plant's timers on
+every call, so coins keep accruing while the player is offline (up to the cap).
+
+Catalog fields per flower in `flower_catalog.json`:
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| `coinValue` | Wallet `coin` granted per collected coin; `0` disables coins | `0` |
+| `coinIntervalSeconds` | Seconds per new coin | `5` |
+| `coinMaxPending` | Max coins waiting under one pot | `10` |
+
+Startup refreshes the stored catalog when the bundled file adds coin values that
+Storage lacks; otherwise upload the file and call `reload_master_data`.
+
+Every response containing `garden` adds a computed, never-persisted
+`plant.coins` object: `available`, `nextAt` (Unix seconds of the next coin, also before the plant is ready; `0` when full or when the plant cannot produce coins),
+`value`, `max`, `intervalSeconds`, `collected`. Pending coin ids are
+`collected + 1` … `collected + available`.
+
+`collect_flower_coin` takes one coin:
+
+```json
+{ "slotId": "0_0", "plantedAt": 1764200000, "expectedCollected": 7 }
+```
+
+- `plantedAt` must match the current plant (`plant changed`, code 9).
+- `expectedCollected` is the `coins.collected` the client last saw. If the server
+  already counted more, the call is a retry: it grants nothing and returns the
+  current snapshot with `granted: 0`. A larger value is rejected (code 3).
+- Response: `{ "granted", "garden", "resources" }`. Garden and wallet are written
+  in one `MultiUpdate`.
+
+Collecting from a full pot starts a new cycle; otherwise the spawn schedule is
+kept. `harvest_plant_in_pot` takes all pending coins in the same transaction
+and returns `coinReward: { "count", "amount" }` (omitted when zero). It also
+accepts an optional `plantedAt` guard.
+
 ### Checks
 
 ```text
