@@ -342,7 +342,7 @@ func TestFriendProfileSendRespondListAndRemoveFlow(t *testing.T) {
 		t.Fatalf("expected auto-accept, got %+v", autoResp)
 	}
 
-	// FriendListRPC sorting: online (u2, lv22) must appear before offline (u3, lv30)
+	// FriendListRPC sorting: NPC (Chú Cuội) first, then online (u2, lv22) before offline (u3, lv30)
 	listRaw, err := FriendListRPC(ctxWithUser("u1"), nil, nil, mock, `{"filter":"all"}`)
 	if err != nil {
 		t.Fatalf("FriendListRPC failed: %v", err)
@@ -351,11 +351,14 @@ func TestFriendProfileSendRespondListAndRemoveFlow(t *testing.T) {
 	if err := json.Unmarshal([]byte(listRaw), &listResp); err != nil {
 		t.Fatal(err)
 	}
-	if len(listResp.Friends) != 2 {
-		t.Fatalf("expected 2 friends, got %d", len(listResp.Friends))
+	if len(listResp.Friends) != 3 {
+		t.Fatalf("expected 3 friends (1 NPC + 2 players), got %d", len(listResp.Friends))
 	}
-	if listResp.Friends[0].UserID != "u2" || listResp.Friends[1].UserID != "u3" {
-		t.Fatalf("expected online u2 before offline u3, got %+v", listResp.Friends)
+	if !listResp.Friends[0].IsNPC || listResp.Friends[0].UserID != "npc_chu_cuoi" || !listResp.Friends[0].Online {
+		t.Fatalf("expected NPC Chu Cuoi first and online, got %+v", listResp.Friends[0])
+	}
+	if listResp.Friends[1].UserID != "u2" || listResp.Friends[2].UserID != "u3" {
+		t.Fatalf("expected online u2 before offline u3 after NPC, got %+v", listResp.Friends)
 	}
 
 	// Remove friend u3
@@ -560,5 +563,190 @@ func TestFriendSearchAndRecommendations(t *testing.T) {
 		if strings.TrimSpace(it.DisplayName) == "" || it.Level < 1 {
 			t.Fatalf("missing enriched fields: %+v", it)
 		}
+	}
+}
+
+func TestFriendVisitNPCGardenAndProtection(t *testing.T) {
+	mock := newFriendMockNakama()
+	mock.addUser("u1", "alice", "Alice", true, 3)
+
+	fixedNow := time.Unix(1750000000, 0)
+	origNow := friendNowFn
+	friendNowFn = func() time.Time { return fixedNow }
+	t.Cleanup(func() { friendNowFn = origNow })
+
+	// Even a brand-new player with 0 real friends sees Chú Cuội at the start of friend_list.
+	listRaw, err := FriendListRPC(ctxWithUser("u1"), nil, nil, mock, `{"filter":"friends"}`)
+	if err != nil {
+		t.Fatalf("FriendListRPC failed: %v", err)
+	}
+	var listResp FriendListResponse
+	if err := json.Unmarshal([]byte(listRaw), &listResp); err != nil {
+		t.Fatal(err)
+	}
+	if len(listResp.Friends) != 1 || !listResp.Friends[0].IsNPC || listResp.Friends[0].UserID != "npc_chu_cuoi" {
+		t.Fatalf("expected NPC Chu Cuoi for newcomer, got %+v", listResp.Friends)
+	}
+
+	// NPC cannot be removed, blocked, or sent a friend request.
+	if _, err := FriendRemoveRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"npc_chu_cuoi"}`); err == nil {
+		t.Fatal("expected error removing NPC friend")
+	}
+	if _, err := FriendBlockRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"npc_chu_cuoi"}`); err == nil {
+		t.Fatal("expected error blocking NPC friend")
+	}
+	if _, err := FriendSendRequestRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"npc_chu_cuoi"}`); err == nil {
+		t.Fatal("expected error sending request to NPC friend")
+	}
+
+	// Visiting NPC garden succeeds and returns 3 cloud layers, pots/plants, decors, pets, and quota.
+	rawGarden, err := FriendGetGardenRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"npc_chu_cuoi"}`)
+	if err != nil {
+		t.Fatalf("FriendGetGardenRPC NPC failed: %v", err)
+	}
+	var resp FriendGetGardenResponse
+	if err := json.Unmarshal([]byte(rawGarden), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if !resp.Owner.IsNPC || resp.Owner.UserID != "npc_chu_cuoi" || resp.Owner.DisplayName != "Chú Cuội" {
+		t.Fatalf("unexpected NPC owner: %+v", resp.Owner)
+	}
+	if resp.UnlockedCloudLayers != 3 {
+		t.Fatalf("expected 3 unlocked cloud layers for NPC, got %d", resp.UnlockedCloudLayers)
+	}
+	if len(resp.Garden.Placements) == 0 || len(resp.Decor.Placements) == 0 || len(resp.Pets.Placements) == 0 {
+		t.Fatalf("expected non-empty NPC garden/decor/pets, got pots=%d decor=%d pets=%d",
+			len(resp.Garden.Placements), len(resp.Decor.Placements), len(resp.Pets.Placements))
+	}
+
+	hasNeedsWater := false
+	hasDisease := false
+	hasCoins := false
+	for _, p := range resp.Garden.Placements {
+		if p.Plant == nil {
+			continue
+		}
+		if _, err := flowerDefinitionForSeed(p.Plant.SeedItemID); err != nil {
+			t.Fatalf("NPC seed %q not in flower catalog: %v", p.Plant.SeedItemID, err)
+		}
+		if p.Plant.GrowthStartedAt == 0 {
+			hasNeedsWater = true
+		}
+		if p.Plant.Disease != nil && p.Plant.Disease.Type != "" {
+			hasDisease = true
+		}
+		if p.Plant.Coins != nil && p.Plant.Coins.Available > 0 {
+			hasCoins = true
+		}
+	}
+	if !hasNeedsWater || !hasDisease || !hasCoins {
+		t.Fatalf("expected NPC garden to showcase needsWater=%v disease=%v coins=%v", hasNeedsWater, hasDisease, hasCoins)
+	}
+	if resp.InteractionQuota.WaterRemainingForFriend <= 0 || resp.InteractionQuota.CanSendGiftToday {
+		t.Fatalf("unexpected NPC interaction quota: %+v", resp.InteractionQuota)
+	}
+}
+
+func TestFriendVisitRealPlayerGardenAuthorizationAndSnapshot(t *testing.T) {
+	mock := newFriendMockNakama()
+	mock.addUser("u1", "alice", "Alice", true, 10)
+	mock.addUser("u2", "bob", "Bob", true, 18)
+	mock.addUser("u3", "stranger", "Stranger", false, 20)
+
+	fixedNow := time.Unix(1750000000, 0)
+	origNow := friendNowFn
+	friendNowFn = func() time.Time { return fixedNow }
+	t.Cleanup(func() { friendNowFn = origNow })
+
+	// Populate u2's garden state in storage
+	clRaw, _ := json.Marshal(PlayerCloudLayers{UnlockedCount: 2})
+	mock.storage[mock.sKey(playerStateCollection, "u2", playerCloudLayersKey)] = friendMockStorageRecord{value: string(clRaw), version: "v1"}
+
+	gardenRaw, _ := json.Marshal(PlayerGarden{
+		Placements: []SlotPlacement{
+			{
+				SlotID:    "0_0",
+				PotItemID: "chaudong",
+				Plant: &PotPlant{
+					SeedItemID:       "seed_rose",
+					PlantedAt:        fixedNow.Unix() - 1200,
+					WateredAt:        fixedNow.Unix() - 1200,
+					GrowthStartedAt:  fixedNow.Unix() - 1200,
+					LastCalculatedAt: fixedNow.Unix() - 30,
+					Health:           90,
+					DiseaseOccurred:  true,
+					Disease:          &PlantDisease{Type: "buom", Severity: 1, StartedAt: fixedNow.Unix() - 60},
+					CoinBanked:       2,
+					CoinAccrualAt:    fixedNow.Unix() - 600,
+				},
+			},
+		},
+	})
+	mock.storage[mock.sKey(playerStateCollection, "u2", playerGardenKey)] = friendMockStorageRecord{value: string(gardenRaw), version: "v1"}
+
+	decorRaw, _ := json.Marshal(PlayerDecor{
+		Placements: []DecorPlacement{{SlotID: "1_0", ItemID: "decor_chuong_gio"}},
+	})
+	mock.storage[mock.sKey(playerStateCollection, "u2", playerDecorKey)] = friendMockStorageRecord{value: string(decorRaw), version: "v1"}
+
+	petsRaw, _ := json.Marshal(PlayerPets{
+		Placements: []PetPlacement{{LayerIndex: 0, ItemID: "pet_fox"}},
+	})
+	mock.storage[mock.sKey(playerStateCollection, "u2", playerPetsKey)] = friendMockStorageRecord{value: string(petsRaw), version: "v1"}
+
+	// Self-visit rejected
+	if _, err := FriendGetGardenRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"u1"}`); err == nil {
+		t.Fatal("expected error visiting own garden")
+	}
+
+	// Non-friend visit rejected
+	if _, err := FriendGetGardenRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"u2"}`); err == nil {
+		t.Fatal("expected error visiting non-friend")
+	}
+
+	// Make u1 and u2 friends
+	mock.setEdge("u1", "u2", nakamaFriendStateFriend)
+	mock.setEdge("u2", "u1", nakamaFriendStateFriend)
+
+	raw, err := FriendGetGardenRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"u2"}`)
+	if err != nil {
+		t.Fatalf("FriendGetGardenRPC real friend failed: %v", err)
+	}
+	var resp FriendGetGardenResponse
+	if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Owner.UserID != "u2" || resp.Owner.Level != 18 || resp.Owner.IsNPC {
+		t.Fatalf("unexpected real friend owner: %+v", resp.Owner)
+	}
+	if resp.UnlockedCloudLayers != 2 {
+		t.Fatalf("expected 2 unlocked cloud layers, got %d", resp.UnlockedCloudLayers)
+	}
+	if len(resp.Garden.Placements) != 1 || resp.Garden.Placements[0].Plant == nil {
+		t.Fatalf("expected 1 planted slot, got %+v", resp.Garden.Placements)
+	}
+	// Existing disease damage advanced 2 ticks (30s / 15s * 4 = 8): 90 - 8 = 82.
+	if resp.Garden.Placements[0].Plant.Health != 82 {
+		t.Fatalf("expected read-only disease health 82, got %d", resp.Garden.Placements[0].Plant.Health)
+	}
+	if resp.Garden.Placements[0].Plant.Coins == nil || resp.Garden.Placements[0].Plant.Coins.Available < 2 {
+		t.Fatalf("expected decorated coins >= 2, got %+v", resp.Garden.Placements[0].Plant.Coins)
+	}
+	if len(resp.Decor.Placements) != 1 || resp.Decor.Placements[0].ItemID != "decor_chuong_gio" {
+		t.Fatalf("unexpected decor: %+v", resp.Decor.Placements)
+	}
+	if len(resp.Pets.Placements) != 1 || resp.Pets.Placements[0].ItemID != "pet_fox" {
+		t.Fatalf("unexpected pets: %+v", resp.Pets.Placements)
+	}
+	// Visiting must NOT overwrite u2's persisted garden record.
+	if mock.storage[mock.sKey(playerStateCollection, "u2", playerGardenKey)].version != "v1" {
+		t.Fatal("friend_get_garden must be read-only and not mutate owner's garden storage")
+	}
+
+	// If u2 blocks u1, visiting is rejected.
+	mock.setEdge("u2", "u1", nakamaFriendStateBlocked)
+	mock.delEdge("u1", "u2")
+	if _, err := FriendGetGardenRPC(ctxWithUser("u1"), nil, nil, mock, `{"targetUserId":"u2"}`); err == nil {
+		t.Fatal("expected error visiting blocked user")
 	}
 }

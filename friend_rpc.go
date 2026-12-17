@@ -419,7 +419,8 @@ func FriendListRPC(
 		return "", runtime.NewError("invalid filter value", 3)
 	}
 
-	myProfile, err := ensurePlayerSocialProfile(ctx, nk, callerID, friendNowFn())
+	now := friendNowFn()
+	myProfile, err := ensurePlayerSocialProfile(ctx, nk, callerID, now)
 	if err != nil {
 		if logger != nil {
 			logger.Error("friend_list ensure profile failed: user=%s err=%v", callerID, err)
@@ -443,13 +444,18 @@ func FriendListRPC(
 		return "", runtime.NewError("failed to enrich friend list", 13)
 	}
 
+	cfg := getFriendConfig()
 	resp := FriendListResponse{
 		MyFriendCode: myProfile.FriendCode,
-		MaxFriends:   getFriendConfig().MaxFriends,
+		MaxFriends:   cfg.MaxFriends,
 		Friends:      []FriendSummaryDTO{},
 		Incoming:     []FriendSummaryDTO{},
 		Outgoing:     []FriendSummaryDTO{},
 		Blocked:      []FriendSummaryDTO{},
+	}
+
+	if filter == "all" || filter == "friends" {
+		resp.Friends = append(resp.Friends, buildNPCFriendSummaries(cfg, now.Unix())...)
 	}
 
 	for _, f := range edges {
@@ -523,6 +529,9 @@ func FriendSendRequestRPC(
 	}
 	if targetID == callerID {
 		return "", runtime.NewError("cannot send friend request to yourself", 3)
+	}
+	if isNPCFriendID(targetID) {
+		return "", runtime.NewError("npc friend is already in your friend list", 9)
 	}
 
 	users, err := nk.UsersGetId(ctx, []string{targetID}, nil)
@@ -727,6 +736,9 @@ func FriendRemoveRPC(
 	if targetID == "" || targetID == callerID {
 		return "", runtime.NewError("valid targetUserId is required", 3)
 	}
+	if isNPCFriendID(targetID) {
+		return "", runtime.NewError("cannot remove npc friend", 9)
+	}
 
 	state, hasEdge, err := getFriendRelationState(ctx, nk, callerID, targetID)
 	if err != nil {
@@ -766,6 +778,9 @@ func FriendBlockRPC(
 	targetID := strings.TrimSpace(req.TargetUserID)
 	if targetID == "" || targetID == callerID {
 		return "", runtime.NewError("valid targetUserId is required", 3)
+	}
+	if isNPCFriendID(targetID) {
+		return "", runtime.NewError("cannot block npc friend", 9)
 	}
 
 	users, err := nk.UsersGetId(ctx, []string{targetID}, nil)

@@ -187,6 +187,9 @@ func InitModule(
 	if err := initializer.RegisterRpc("friend_unblock", FriendUnblockRPC); err != nil {
 		return err
 	}
+	if err := initializer.RegisterRpc("friend_get_garden", FriendGetGardenRPC); err != nil {
+		return err
+	}
 
 	err = RegisterAuthHooks(initializer)
 	if err != nil {
