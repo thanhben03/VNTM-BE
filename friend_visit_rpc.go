@@ -14,15 +14,16 @@ type FriendGetGardenRequest struct {
 }
 
 type FriendInteractionQuotaDTO struct {
-	WaterRemainingTotal       int  `json:"waterRemainingTotal"`
-	WaterRemainingForFriend   int  `json:"waterRemainingForFriend"`
-	TreatRemainingTotal       int  `json:"treatRemainingTotal"`
-	TreatRemainingForFriend   int  `json:"treatRemainingForFriend"`
-	StealRemainingTotal       int  `json:"stealRemainingTotal"`
-	StealRemainingForFriend   int  `json:"stealRemainingForFriend"`
-	DropBugRemainingTotal     int  `json:"dropBugRemainingTotal"`
-	DropBugRemainingForFriend int  `json:"dropBugRemainingForFriend"`
-	CanSendGiftToday          bool `json:"canSendGiftToday"`
+	WaterRemainingTotal             int   `json:"waterRemainingTotal"`
+	WaterRemainingForFriend         int   `json:"waterRemainingForFriend"`
+	TreatRemainingTotal             int   `json:"treatRemainingTotal"`
+	TreatRemainingForFriend         int   `json:"treatRemainingForFriend"`
+	StealRemainingTotal             int   `json:"stealRemainingTotal"`
+	StealRemainingForFriend         int   `json:"stealRemainingForFriend"`
+	DropBugRemainingTotal           int   `json:"dropBugRemainingTotal"`
+	DropBugRemainingForFriend       int   `json:"dropBugRemainingForFriend"`
+	DropBugCooldownRemainingSeconds int64 `json:"dropBugCooldownRemainingSeconds"`
+	CanSendGiftToday                bool  `json:"canSendGiftToday"`
 }
 
 type FriendGetGardenResponse struct {
@@ -82,19 +83,25 @@ func FriendGetGardenRPC(
 		return "", runtime.NewError("cannot visit your own garden", 3)
 	}
 
-	nowUnix := friendNowFn().Unix()
+	now := friendNowFn()
+	nowUnix := now.Unix()
 	cfg := getFriendConfig()
+	dailyRec, _, _, dailyErr := readFriendDailyRecord(ctx, nk, callerID, now)
+	if dailyErr != nil {
+		dailyRec = defaultFriendDailyRecord()
+	}
 
 	// 1) Sample NPC friend garden (e.g. Chú Cuội).
 	if npc, isNPC := findEnabledNPCFriend(targetID); isNPC {
 		unlockedCount, garden, decor, pets := buildNPCGardenSnapshot(npc, nowUnix)
+		applyNPCDailyOverlay(&garden, npc.NPCID, dailyRec, nowUnix)
 		resp := FriendGetGardenResponse{
 			Owner:               buildNPCFriendSummary(npc, nowUnix),
 			UnlockedCloudLayers: unlockedCount,
 			Garden:              garden,
 			Decor:               decor,
 			Pets:                pets,
-			InteractionQuota:    defaultInteractionQuotaFromConfig(cfg, true),
+			InteractionQuota:    buildInteractionQuota(cfg, dailyRec, npc.NPCID, true, nowUnix),
 			ServerTimeUnix:      nowUnix,
 		}
 		raw, marshalErr := json.Marshal(resp)
@@ -211,13 +218,20 @@ func FriendGetGardenRPC(
 	garden = decorateGardenCoins(garden, nowUnix)
 
 	owner := buildFriendSummaryFromUser(users[0], friendRelationFriend, level, social, nowUnix)
+	if rel, _, relErr := readFriendshipRecord(ctx, nk, cfg, callerID, targetID); relErr == nil {
+		owner.FriendshipLevel = rel.Level
+		owner.FriendshipPoints = rel.Points
+	}
+	quota := buildInteractionQuota(cfg, dailyRec, targetID, false, nowUnix)
+	owner.CanSendGiftToday = quota.CanSendGiftToday
+
 	resp := FriendGetGardenResponse{
 		Owner:               owner,
 		UnlockedCloudLayers: cloudLayers.UnlockedCount,
 		Garden:              garden,
 		Decor:               decor,
 		Pets:                pets,
-		InteractionQuota:    defaultInteractionQuotaFromConfig(cfg, false),
+		InteractionQuota:    quota,
 		ServerTimeUnix:      nowUnix,
 	}
 
