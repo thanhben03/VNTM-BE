@@ -21,7 +21,7 @@ var masterDataMu sync.RWMutex
 // Serialize reads and publication so overlapping reloads cannot publish out of order.
 var masterDataReloadMu sync.Mutex
 
-var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog"}
+var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog", "daily_quest_catalog"}
 
 type masterDataReloadResult struct {
 	Version   string         `json:"version"`
@@ -96,6 +96,10 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	if err != nil {
 		return result, fmt.Errorf("pet_catalog: %w", err)
 	}
+	dailyQuests, err := parseDailyQuestCatalog(values["daily_quest_catalog"])
+	if err != nil {
+		return result, fmt.Errorf("daily_quest_catalog: %w", err)
+	}
 	// Persist one validated batch before publishing the in-memory catalogs.
 	writes := make([]*runtime.StorageWrite, 0, len(masterDataKeys))
 	for _, key := range masterDataKeys {
@@ -112,13 +116,20 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 		hash.Write([]byte{0})
 	}
 	result.Version = hex.EncodeToString(hash.Sum(nil))
-	result.Counts = map[string]int{"flowers": len(flowers), "levels": len(levels), "shopItems": len(shop), "pets": len(pets.Pets)}
-	// Validation finishes before any active state changes. Publish all four together.
+	result.Counts = map[string]int{
+		"flowers":          len(flowers),
+		"levels":           len(levels),
+		"shopItems":        len(shop),
+		"pets":             len(pets.Pets),
+		"dailyQuestRounds": len(dailyQuests.Rounds),
+	}
+	// Validation finishes before any active state changes. Publish all catalogs together.
 	masterDataMu.Lock()
 	setFlowerDefinitionsLocked(flowers)
 	setLevelDefinitionsLocked(levels)
 	setShopItemDefinitionsLocked(shop)
 	petCatalog = pets
+	dailyQuestCatalog = dailyQuests
 	masterDataMu.Unlock()
 	return result, nil
 }

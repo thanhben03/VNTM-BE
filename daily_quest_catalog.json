@@ -1,0 +1,104 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "tasks": [
+        {
+          "taskId": "r1_plant_3",
+          "action": "plant_seed",
+          "target": 3,
+          "description": "Trồng 3 hạt giống"
+        },
+        {
+          "taskId": "r1_water_3",
+          "action": "water_plant",
+          "target": 3,
+          "description": "Tưới nước 3 chậu hoa"
+        },
+        {
+          "taskId": "r1_collect_coin_5",
+          "action": "collect_flower_coin",
+          "target": 5,
+          "description": "Nhặt 5 coin dưới chậu hoa"
+        }
+      ],
+      "reward": {
+        "type": "item",
+        "itemId": "seed_rose",
+        "quantity": 3
+      },
+      "luckyReward": {
+        "type": "item",
+        "itemId": "fertilizer_15",
+        "quantity": 2
+      },
+      "luckyChance": 0.3
+    },
+    {
+      "round": 2,
+      "tasks": [
+        {
+          "taskId": "r2_fertilize_2",
+          "action": "fertilize_plant",
+          "target": 2,
+          "description": "Bón phân 2 lần"
+        },
+        {
+          "taskId": "r2_harvest_3",
+          "action": "harvest_plant",
+          "target": 3,
+          "description": "Thu hoạch 3 chậu hoa"
+        },
+        {
+          "taskId": "r2_treat_1",
+          "action": "treat_disease",
+          "target": 1,
+          "description": "Chữa bệnh cho cây 1 lần"
+        }
+      ],
+      "reward": {
+        "type": "coin",
+        "quantity": 300
+      },
+      "luckyReward": {
+        "type": "gem",
+        "quantity": 5
+      },
+      "luckyChance": 0.25
+    },
+    {
+      "round": 3,
+      "tasks": [
+        {
+          "taskId": "r3_plant_rose_3",
+          "action": "plant_seed",
+          "filterItemId": "seed_rose",
+          "target": 3,
+          "description": "Trồng 3 hạt hoa hồng"
+        },
+        {
+          "taskId": "r3_harvest_5",
+          "action": "harvest_plant",
+          "target": 5,
+          "description": "Thu hoạch 5 chậu hoa"
+        },
+        {
+          "taskId": "r3_collect_coin_15",
+          "action": "collect_flower_coin",
+          "target": 15,
+          "description": "Nhặt 15 coin dưới chậu hoa"
+        }
+      ],
+      "reward": {
+        "type": "exp",
+        "quantity": 100
+      },
+      "luckyReward": {
+        "type": "item",
+        "itemId": "pot_01",
+        "quantity": 1
+      },
+      "luckyChance": 0.2
+    }
+  ]
+}

@@ -15,9 +15,10 @@ type collectFlowerCoinPayload struct {
 }
 
 type collectFlowerCoinResponse struct {
-	Granted   int             `json:"granted"`
-	Garden    PlayerGarden    `json:"garden"`
-	Resources PlayerResources `json:"resources"`
+	Granted    int                `json:"granted"`
+	Garden     PlayerGarden       `json:"garden"`
+	Resources  PlayerResources    `json:"resources"`
+	DailyQuest *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 // CollectFlowerCoinRPC takes one pending coin from a plant and credits coinValue to the wallet.
@@ -72,7 +73,7 @@ func CollectFlowerCoinRPC(
 		return "", runtime.NewError("expectedCollected is ahead of server", 3)
 	}
 	if body.ExpectedCollected < plant.CoinCollected {
-		return marshalCollectFlowerCoinResponse(0, gardenCopy, resources, now)
+		return marshalCollectFlowerCoinResponse(0, gardenCopy, resources, nil, now)
 	}
 
 	if err := collectOneCoin(plant, def, now); err != nil {
@@ -113,14 +114,21 @@ func CollectFlowerCoinRPC(
 		resources = applyWalletToResources(resources, walletResults[0].Updated)
 	}
 
-	return marshalCollectFlowerCoinResponse(def.CoinValue, gardenCopy, resources, now)
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionCollectFlowerCoin,
+		ItemID: plant.SeedItemID,
+		Delta:  1,
+	}, dailyQuestNowFn())
+
+	return marshalCollectFlowerCoinResponse(def.CoinValue, gardenCopy, resources, questSummary, now)
 }
 
-func marshalCollectFlowerCoinResponse(granted int, garden PlayerGarden, resources PlayerResources, now int64) (string, error) {
+func marshalCollectFlowerCoinResponse(granted int, garden PlayerGarden, resources PlayerResources, dailyQuest *DailyQuestSummary, now int64) (string, error) {
 	out := collectFlowerCoinResponse{
-		Granted:   granted,
-		Garden:    decorateGardenCoins(garden, now),
-		Resources: decoratePlayerResources(resources),
+		Granted:    granted,
+		Garden:     decorateGardenCoins(garden, now),
+		Resources:  decoratePlayerResources(resources),
+		DailyQuest: dailyQuest,
 	}
 	raw, err := json.Marshal(out)
 	if err != nil {

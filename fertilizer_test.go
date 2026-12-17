@@ -106,6 +106,9 @@ func (s *fertilizerStorage) StorageRead(context.Context, []*runtime.StorageRead)
 	return s.objects, nil
 }
 func (s *fertilizerStorage) StorageWrite(_ context.Context, writes []*runtime.StorageWrite) ([]*api.StorageObjectAck, error) {
+	if len(writes) == 1 && writes[0].Collection == dailyQuestCollection {
+		return nil, nil
+	}
 	s.writes = writes
 	if s.conflict {
 		return nil, errors.New("version conflict")

@@ -20,8 +20,9 @@ type fertilizePlantPayload struct {
 	ItemID string `json:"itemId"`
 }
 type fertilizePlantResponse struct {
-	Inventory PlayerInventory `json:"inventory"`
-	Garden    PlayerGarden    `json:"garden"`
+	Inventory  PlayerInventory    `json:"inventory"`
+	Garden     PlayerGarden       `json:"garden"`
+	DailyQuest *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 func gardenFertilizePlant(g *PlayerGarden, slotID, itemID string, now int64) error {
@@ -159,7 +160,17 @@ func FertilizePlantInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := fertilizePlantResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionFertilizePlant,
+		ItemID: strings.TrimSpace(body.ItemID),
+		Delta:  1,
+	}, dailyQuestNowFn())
+
+	out := fertilizePlantResponse{
+		Inventory:  normalizePlayerInventory(invCopy),
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		DailyQuest: questSummary,
+	}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err

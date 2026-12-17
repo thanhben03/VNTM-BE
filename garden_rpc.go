@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 
 	"github.com/heroiclabs/nakama-common/api"
 	"github.com/heroiclabs/nakama-common/runtime"
@@ -413,8 +414,9 @@ type plantSeedPayload struct {
 }
 
 type plantSeedResponse struct {
-	Inventory PlayerInventory `json:"inventory"`
-	Garden    PlayerGarden    `json:"garden"`
+	Inventory  PlayerInventory    `json:"inventory"`
+	Garden     PlayerGarden       `json:"garden"`
+	DailyQuest *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 type plantSeedsPayload struct {
@@ -526,7 +528,17 @@ func PlantSeedInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionPlantSeed,
+		ItemID: strings.TrimSpace(body.SeedItemID),
+		Delta:  1,
+	}, dailyQuestNowFn())
+
+	out := plantSeedResponse{
+		Inventory:  normalizePlayerInventory(invCopy),
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		DailyQuest: questSummary,
+	}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -631,7 +643,17 @@ func PlantSeedsInPotsRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := plantSeedResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionPlantSeed,
+		ItemID: strings.TrimSpace(body.SeedItemID),
+		Delta:  len(body.SlotIDs),
+	}, dailyQuestNowFn())
+
+	out := plantSeedResponse{
+		Inventory:  normalizePlayerInventory(invCopy),
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		DailyQuest: questSummary,
+	}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -644,7 +666,8 @@ type waterPlantPayload struct {
 }
 
 type waterPlantResponse struct {
-	Garden PlayerGarden `json:"garden"`
+	Garden     PlayerGarden       `json:"garden"`
+	DailyQuest *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 // WaterPlantInPotRPC starts plant growth. A planted seed does not grow until watered.
@@ -699,7 +722,21 @@ func WaterPlantInPotRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := waterPlantResponse{Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds())}
+	var wateredSeedItemID string
+	if idx := findPlacementIndex(&gardenCopy, body.SlotID); idx >= 0 && gardenCopy.Placements[idx].Plant != nil {
+		wateredSeedItemID = gardenCopy.Placements[idx].Plant.SeedItemID
+	}
+
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionWaterPlant,
+		ItemID: wateredSeedItemID,
+		Delta:  1,
+	}, dailyQuestNowFn())
+
+	out := waterPlantResponse{
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		DailyQuest: questSummary,
+	}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -736,6 +773,7 @@ type harvestPlantResponse struct {
 	Resources  PlayerResources     `json:"resources"`
 	LevelUp    *LevelUpResult      `json:"levelUp,omitempty"`
 	CoinReward *harvestCoinReward  `json:"coinReward,omitempty"`
+	DailyQuest *DailyQuestSummary  `json:"dailyQuest,omitempty"`
 }
 
 type destroyDeadPlantPayload struct {
@@ -752,9 +790,10 @@ type treatPlantDiseasePayload struct {
 }
 
 type treatPlantDiseaseResponse struct {
-	BugReward *InventoryItemStack `json:"bugReward,omitempty"`
-	Inventory PlayerInventory     `json:"inventory"`
-	Garden    PlayerGarden        `json:"garden"`
+	BugReward  *InventoryItemStack `json:"bugReward,omitempty"`
+	Inventory  PlayerInventory     `json:"inventory"`
+	Garden     PlayerGarden        `json:"garden"`
+	DailyQuest *DailyQuestSummary  `json:"dailyQuest,omitempty"`
 }
 
 // TreatPlantDiseaseRPC consumes a treatment item, clears plant disease, and adds protection time.
@@ -857,7 +896,18 @@ func TreatPlantDiseaseRPC(
 		return "", runtime.NewError("failed to save (retry)", 13)
 	}
 
-	out := treatPlantDiseaseResponse{Inventory: normalizePlayerInventory(invCopy), Garden: decorateGardenCoins(gardenCopy, nowUnixSeconds()), BugReward: bugReward}
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionTreatDisease,
+		ItemID: strings.TrimSpace(body.ItemID),
+		Delta:  1,
+	}, dailyQuestNowFn())
+
+	out := treatPlantDiseaseResponse{
+		Inventory:  normalizePlayerInventory(invCopy),
+		Garden:     decorateGardenCoins(gardenCopy, nowUnixSeconds()),
+		BugReward:  bugReward,
+		DailyQuest: questSummary,
+	}
 	raw, err := json.Marshal(out)
 	if err != nil {
 		return "", err
@@ -923,9 +973,10 @@ func HarvestPlantInPotRPC(
 	}
 
 	gardenCopy := garden
-	if body.PlantedAt > 0 {
-		if idx := findPlacementIndex(&gardenCopy, body.SlotID); idx >= 0 && gardenCopy.Placements[idx].Plant != nil &&
-			gardenCopy.Placements[idx].Plant.PlantedAt != body.PlantedAt {
+	var harvestedSeedItemID string
+	if idx := findPlacementIndex(&gardenCopy, body.SlotID); idx >= 0 && gardenCopy.Placements[idx].Plant != nil {
+		harvestedSeedItemID = gardenCopy.Placements[idx].Plant.SeedItemID
+		if body.PlantedAt > 0 && gardenCopy.Placements[idx].Plant.PlantedAt != body.PlantedAt {
 			return "", runtime.NewError("plant changed", 9)
 		}
 	}
@@ -1030,6 +1081,12 @@ func HarvestPlantInPotRPC(
 		coinReward = &harvestCoinReward{Count: reward.CoinCount, Amount: reward.CoinAmount}
 	}
 
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, userID, DailyQuestEvent{
+		Action: QuestActionHarvestPlant,
+		ItemID: harvestedSeedItemID,
+		Delta:  1,
+	}, dailyQuestNowFn())
+
 	out := harvestPlantResponse{
 		CoinReward: coinReward,
 		BugReward:  reward.BugReward,
@@ -1038,6 +1095,7 @@ func HarvestPlantInPotRPC(
 		Reward:     reward,
 		Resources:  decoratePlayerResources(resourcesCopy),
 		LevelUp:    levelUp,
+		DailyQuest: questSummary,
 	}
 	raw, err := json.Marshal(out)
 	if err != nil {

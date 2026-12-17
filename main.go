@@ -39,6 +39,9 @@ func InitModule(
 	if err := bootstrapLevelDefinitionsStorage(ctx, nk); err != nil {
 		return err
 	}
+	if err := bootstrapDailyQuestCatalog(ctx, nk); err != nil {
+		return err
+	}
 
 	err := initializer.RegisterRpc("ping", PingRPC)
 	if err != nil {
@@ -145,6 +148,12 @@ func InitModule(
 	}
 
 	if err := registerDailyGift(initializer); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("daily_quest_get_state", DailyQuestGetStateRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("daily_quest_claim", DailyQuestClaimRPC); err != nil {
 		return err
 	}
 

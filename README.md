@@ -2,19 +2,20 @@
 
 ## Hot reload master data from JSON files
 
-Upload these four files into the directory visible to the running Nakama process:
+Upload these five files into the directory visible to the running Nakama process:
 
 - `flower_catalog.json`
 - `level_config.json`
 - `shop_catalog.json`
 - `pet_catalog.json`
+- `daily_quest_catalog.json`
 
 Call `reload_master_data` with payload `{}` using an authenticated Nakama session.
-The RPC rereads the files on every call, validates all four, writes the validated
-catalogs to Storage in one batch, then publishes all four in-memory caches under
+The RPC rereads the files on every call, validates all five, writes the validated
+catalogs to Storage in one batch, then publishes all five in-memory caches under
 one shared lock. It returns `directory`, `version` (SHA-256 of source JSON), and
-`counts` (`flowers`, `levels`, `shopItems`, `pets`). Pet reload reads the uploaded
-file, not the JSON embedded in the plugin.
+`counts` (`flowers`, `levels`, `shopItems`, `pets`, `dailyQuestRounds`). Pet and
+daily quest reloads read the uploaded files, not the JSON embedded in the plugin.
 
 ### Setup (deploy once)
 
@@ -46,6 +47,7 @@ docker cp ./flower_catalog.json nakama:/data/modules/flower_catalog.json
 docker cp ./level_config.json nakama:/data/modules/level_config.json
 docker cp ./shop_catalog.json nakama:/data/modules/shop_catalog.json
 docker cp ./pet_catalog.json nakama:/data/modules/pet_catalog.json
+docker cp ./daily_quest_catalog.json nakama:/data/modules/daily_quest_catalog.json
 ```
 
 If using the default directory, replace `/data/modules` above with
@@ -54,7 +56,7 @@ upload only changed files, finish uploading, then call `reload_master_data` with
 `{}`. The payload does not select a path; `MASTER_DATA_DIR` does.
 
 For a persistent host upload directory, add a bind mount to the Nakama service
-and ensure all four files are present there:
+and ensure all five files are present there:
 
 ```yaml
 volumes:

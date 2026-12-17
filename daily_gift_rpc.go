@@ -57,7 +57,7 @@ type dailyGiftRequest struct {
 }
 
 func dailyGiftDay(now time.Time) string {
-	return now.In(time.FixedZone("ICT", 7*60*60)).Format(time.DateOnly)
+	return ictDayKey(now)
 }
 
 func newDailyGiftBoard() (dailyGiftBoard, error) {

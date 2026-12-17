@@ -93,19 +93,22 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		}
 	})
 	result, err := reloadFixture(t, ctx, fixture)
-	if err != nil || len(result.Version) != 64 || result.Counts["pets"] == 0 {
+	if err != nil || len(result.Version) != 64 || result.Counts["pets"] == 0 || result.Counts["dailyQuestRounds"] == 0 {
 		t.Fatalf("result=%+v err=%v", result, err)
 	}
 	changed := masterDataFixture(t)
 	changed.objects[3].Value = `{"pets":[{"id":"pet_reload_test","name":"Test","description":"Reloaded","rarity":"R"}]}`
+	changed.objects[4].Value = `{"rounds":[{"round":1,"tasks":[{"taskId":"reload_t1","action":"plant_seed","target":1,"description":"Trồng 1 cây"},{"taskId":"reload_t2","action":"water_plant","target":1,"description":"Tưới 1 cây"},{"taskId":"reload_t3","action":"harvest_plant","target":1,"description":"Thu 1 cây"}],"reward":{"type":"coin","quantity":50}}]}`
 	next, err := reloadFixture(t, ctx, changed)
-	if err != nil || next.Version == result.Version || !isPetItemID("pet_reload_test") {
-		t.Fatalf("reload not applied: %+v %v", next, err)
+	round1, totalRounds, foundRound1 := getDailyQuestRound(1)
+	if err != nil || next.Version == result.Version || !isPetItemID("pet_reload_test") || !foundRound1 || totalRounds != 1 || round1.Tasks[0].TaskID != "reload_t1" {
+		t.Fatalf("reload not applied: %+v %v round1=%+v total=%d", next, err, round1, totalRounds)
 	}
 	oldFlowers := listFlowerDefinitions()
 	oldShop := listShopItemDefinitions()
 	oldExp := expToNextLevel(1)
-	for _, kind := range []string{"invalid", "missing", "storage_error"} {
+	oldDailyQuests := listDailyQuestRounds()
+	for _, kind := range []string{"invalid", "invalid_daily_quest", "missing", "storage_error"} {
 		bad := masterDataFixture(t)
 		// Earlier catalogs differ, so a sequential partial publish is detectable.
 		candidateFlowers, parseErr := parseFlowerDefinitions([]byte(bad.objects[0].Value))
@@ -121,15 +124,17 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		switch kind {
 		case "invalid":
 			bad.objects[3].Value = `{"pets":[]}`
+		case "invalid_daily_quest":
+			bad.objects[4].Value = `{"rounds":[]}`
 		case "missing":
-			bad.objects = bad.objects[:3]
+			bad.objects = bad.objects[:len(masterDataKeys)-1]
 		case "storage_error":
 			bad.err = errors.New("unavailable")
 		}
 		if _, err := reloadFixture(t, ctx, bad); err == nil {
 			t.Fatalf("accepted %s", kind)
 		}
-		if !isPetItemID("pet_reload_test") || !reflect.DeepEqual(oldFlowers, listFlowerDefinitions()) || !reflect.DeepEqual(oldShop, listShopItemDefinitions()) || oldExp != expToNextLevel(1) {
+		if !isPetItemID("pet_reload_test") || !reflect.DeepEqual(oldFlowers, listFlowerDefinitions()) || !reflect.DeepEqual(oldShop, listShopItemDefinitions()) || oldExp != expToNextLevel(1) || !reflect.DeepEqual(oldDailyQuests, listDailyQuestRounds()) {
 			t.Fatalf("%s changed active cache", kind)
 		}
 	}
@@ -151,6 +156,8 @@ func TestMasterDataConcurrentReadersAndReload(t *testing.T) {
 				levelRewardsForLevel(1)
 				expToNextLevel(1)
 				isPetItemID("pet_monkey")
+				listDailyQuestRounds()
+				getDailyQuestRound(1)
 				GetPetCatalogRPC(context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "reader"), nil, nil, nil, "")
 			}
 		}()
