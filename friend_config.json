@@ -1,0 +1,56 @@
+{
+  "maxFriends": 100,
+  "maxPendingSent": 50,
+  "searchLimit": 20,
+  "recommendLimit": 15,
+  "friendCodeLength": 8,
+  "helpRewards": {
+    "water": {
+      "coin": 20,
+      "exp": 5,
+      "friendshipPoints": 5,
+      "dailyLimitTotal": 30,
+      "dailyLimitPerFriend": 3
+    },
+    "treatDisease": {
+      "coin": 40,
+      "exp": 10,
+      "friendshipPoints": 10,
+      "dailyLimitTotal": 20,
+      "dailyLimitPerFriend": 3
+    }
+  },
+  "competitive": {
+    "stealCoinPercent": 0.2,
+    "stealCoinMaxPerPot": 3,
+    "stealDailyLimitTotal": 20,
+    "stealDailyLimitPerFriend": 2,
+    "dropBugDailyLimitTotal": 10,
+    "dropBugDailyLimitPerFriend": 1,
+    "dropBugCooldownSeconds": 3600
+  },
+  "dailyGift": {
+    "friendshipPoints": 10,
+    "reward": {
+      "type": "coin",
+      "quantity": 100
+    },
+    "maxReceivePerDay": 20
+  },
+  "friendshipLevels": [
+    { "level": 1, "minPoints": 0, "title": "Mới quen" },
+    { "level": 2, "minPoints": 100, "title": "Bạn thân" },
+    { "level": 3, "minPoints": 300, "title": "Tri kỷ" },
+    { "level": 4, "minPoints": 700, "title": "Hàng xóm vàng" }
+  ],
+  "npcFriends": [
+    {
+      "npcId": "npc_chu_cuoi",
+      "displayName": "Chú Cuội",
+      "avatarId": "npc_chu_cuoi",
+      "level": 99,
+      "unlockedCloudLayers": 3,
+      "enabled": true
+    }
+  ]
+}

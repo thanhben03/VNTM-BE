@@ -82,13 +82,20 @@ func handleAfterAuthenticate(
 	nk runtime.NakamaModule,
 	out *api.Session,
 ) error {
-	if out == nil || !out.GetCreated() {
+	if out == nil {
 		return nil
 	}
 
 	userID, ok := ctx.Value(runtime.RUNTIME_CTX_USER_ID).(string)
 	if !ok || userID == "" {
 		logger.Error("Cannot init player resources: missing user_id in runtime context")
+		return nil
+	}
+
+	if !out.GetCreated() {
+		if err := touchPlayerSocialLastActive(ctx, nk, userID, friendNowFn()); err != nil {
+			logger.Warn("Touch player social profile failed for user %s: %v", userID, err)
+		}
 		return nil
 	}
 
@@ -120,7 +127,10 @@ func handleAfterAuthenticate(
 		logger.Error("Init player pets failed for user %s: %v", userID, err)
 		return err
 	}
+	if _, err := ensurePlayerSocialProfile(ctx, nk, userID, friendNowFn()); err != nil {
+		logger.Warn("Init player social profile failed for user %s: %v", userID, err)
+	}
 
-	logger.Info("Initialized default resources, inventory, garden, cloud layers, decor, and pets for user %s", userID)
+	logger.Info("Initialized default resources, inventory, garden, cloud layers, decor, pets, and social profile for user %s", userID)
 	return nil
 }

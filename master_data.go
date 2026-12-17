@@ -21,7 +21,7 @@ var masterDataMu sync.RWMutex
 // Serialize reads and publication so overlapping reloads cannot publish out of order.
 var masterDataReloadMu sync.Mutex
 
-var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog", "daily_quest_catalog"}
+var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog", "daily_quest_catalog", "friend_config"}
 
 type masterDataReloadResult struct {
 	Version   string         `json:"version"`
@@ -100,6 +100,10 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	if err != nil {
 		return result, fmt.Errorf("daily_quest_catalog: %w", err)
 	}
+	friendCfg, err := parseFriendConfig(values["friend_config"])
+	if err != nil {
+		return result, fmt.Errorf("friend_config: %w", err)
+	}
 	// Persist one validated batch before publishing the in-memory catalogs.
 	writes := make([]*runtime.StorageWrite, 0, len(masterDataKeys))
 	for _, key := range masterDataKeys {
@@ -122,6 +126,7 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 		"shopItems":        len(shop),
 		"pets":             len(pets.Pets),
 		"dailyQuestRounds": len(dailyQuests.Rounds),
+		"friendMax":        friendCfg.MaxFriends,
 	}
 	// Validation finishes before any active state changes. Publish all catalogs together.
 	masterDataMu.Lock()
@@ -130,6 +135,7 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	setShopItemDefinitionsLocked(shop)
 	petCatalog = pets
 	dailyQuestCatalog = dailyQuests
+	activeFriendConfig = friendCfg
 	masterDataMu.Unlock()
 	return result, nil
 }

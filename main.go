@@ -42,6 +42,9 @@ func InitModule(
 	if err := bootstrapDailyQuestCatalog(ctx, nk); err != nil {
 		return err
 	}
+	if err := bootstrapFriendConfig(ctx, nk); err != nil {
+		return err
+	}
 
 	err := initializer.RegisterRpc("ping", PingRPC)
 	if err != nil {
@@ -154,6 +157,34 @@ func InitModule(
 		return err
 	}
 	if err := initializer.RegisterRpc("daily_quest_claim", DailyQuestClaimRPC); err != nil {
+		return err
+	}
+
+	if err := initializer.RegisterRpc("friend_get_profile", FriendGetProfileRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_list", FriendListRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_search", FriendSearchRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_get_recommendations", FriendGetRecommendationsRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_send_request", FriendSendRequestRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_respond_request", FriendRespondRequestRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_remove", FriendRemoveRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_block", FriendBlockRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_unblock", FriendUnblockRPC); err != nil {
 		return err
 	}
 
