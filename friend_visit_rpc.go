@@ -32,7 +32,9 @@ type FriendGetGardenResponse struct {
 	Garden              PlayerGarden              `json:"garden"`
 	Decor               PlayerDecor               `json:"decor"`
 	Pets                PlayerPets                `json:"pets"`
+	PendingGifts        []FriendGiftItem          `json:"pendingGifts"`
 	InteractionQuota    FriendInteractionQuotaDTO `json:"interactionQuota"`
+	DailyQuest          *DailyQuestSummary        `json:"dailyQuest,omitempty"`
 	ServerTimeUnix      int64                     `json:"serverTimeUnix"`
 }
 
@@ -95,13 +97,16 @@ func FriendGetGardenRPC(
 	if npc, isNPC := findEnabledNPCFriend(targetID); isNPC {
 		unlockedCount, garden, decor, pets := buildNPCGardenSnapshot(npc, nowUnix)
 		applyNPCDailyOverlay(&garden, npc.NPCID, dailyRec, nowUnix)
+		questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionVisitFriend, Delta: 1}, now)
 		resp := FriendGetGardenResponse{
 			Owner:               buildNPCFriendSummary(npc, nowUnix),
 			UnlockedCloudLayers: unlockedCount,
 			Garden:              garden,
 			Decor:               decor,
 			Pets:                pets,
+			PendingGifts:        []FriendGiftItem{},
 			InteractionQuota:    buildInteractionQuota(cfg, dailyRec, npc.NPCID, true, nowUnix),
+			DailyQuest:          questSummary,
 			ServerTimeUnix:      nowUnix,
 		}
 		raw, marshalErr := json.Marshal(resp)
@@ -145,6 +150,7 @@ func FriendGetGardenRPC(
 		{Collection: playerStateCollection, Key: playerPetsKey, UserID: targetID},
 		{Collection: playerStateCollection, Key: playerStateKey, UserID: targetID},
 		{Collection: playerSocialCollection, Key: playerSocialProfileKey, UserID: targetID},
+		{Collection: friendInboxGiftsCollection, Key: friendInboxGiftsKey, UserID: targetID},
 	})
 	if err != nil {
 		if logger != nil {
@@ -157,6 +163,7 @@ func FriendGetGardenRPC(
 	garden := defaultPlayerGarden()
 	decor := defaultPlayerDecor()
 	pets := defaultPlayerPets()
+	pendingGifts := []FriendGiftItem{}
 	level := 1
 	var social PlayerSocialProfile
 
@@ -206,6 +213,11 @@ func FriendGetGardenRPC(
 			if json.Unmarshal([]byte(o.GetValue()), &sp) == nil {
 				social = sp
 			}
+		case o.GetCollection() == friendInboxGiftsCollection && o.GetKey() == friendInboxGiftsKey:
+			var inbox FriendGiftInboxRecord
+			if json.Unmarshal([]byte(o.GetValue()), &inbox) == nil && inbox.Gifts != nil {
+				pendingGifts = inbox.Gifts
+			}
 		}
 	}
 
@@ -225,13 +237,17 @@ func FriendGetGardenRPC(
 	quota := buildInteractionQuota(cfg, dailyRec, targetID, false, nowUnix)
 	owner.CanSendGiftToday = quota.CanSendGiftToday
 
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionVisitFriend, Delta: 1}, now)
+
 	resp := FriendGetGardenResponse{
 		Owner:               owner,
 		UnlockedCloudLayers: cloudLayers.UnlockedCount,
 		Garden:              garden,
 		Decor:               decor,
 		Pets:                pets,
+		PendingGifts:        pendingGifts,
 		InteractionQuota:    quota,
+		DailyQuest:          questSummary,
 		ServerTimeUnix:      nowUnix,
 	}
 

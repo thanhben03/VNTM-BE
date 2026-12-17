@@ -70,6 +70,60 @@ func readFriendshipRecord(ctx context.Context, nk runtime.NakamaModule, cfg Frie
 	return rec, objs[0].GetVersion(), nil
 }
 
+func batchReadFriendships(
+	ctx context.Context,
+	nk runtime.NakamaModule,
+	cfg FriendConfig,
+	callerID string,
+	friendUserIDs []string,
+) map[string]FriendRelationRecord {
+	out := make(map[string]FriendRelationRecord, len(friendUserIDs))
+	if len(friendUserIDs) == 0 {
+		return out
+	}
+
+	reads := make([]*runtime.StorageRead, 0, len(friendUserIDs))
+	keyToFriendID := make(map[string]string, len(friendUserIDs))
+	for _, uid := range friendUserIDs {
+		if strings.TrimSpace(uid) == "" || isNPCFriendID(uid) {
+			continue
+		}
+		key := friendPairStorageKey(callerID, uid)
+		if _, dup := keyToFriendID[key]; dup {
+			continue
+		}
+		keyToFriendID[key] = uid
+		reads = append(reads, &runtime.StorageRead{
+			Collection: friendRelationCollection,
+			Key:        key,
+			UserID:     "",
+		})
+	}
+	if len(reads) == 0 {
+		return out
+	}
+
+	objs, err := nk.StorageRead(ctx, reads)
+	if err != nil {
+		return out
+	}
+	for _, o := range objs {
+		if o == nil || strings.TrimSpace(o.GetValue()) == "" {
+			continue
+		}
+		uid, ok := keyToFriendID[o.GetKey()]
+		if !ok {
+			continue
+		}
+		var rec FriendRelationRecord
+		if json.Unmarshal([]byte(o.GetValue()), &rec) == nil {
+			rec.Level, rec.Title = computeFriendshipLevel(cfg, rec.Points)
+			out[uid] = rec
+		}
+	}
+	return out
+}
+
 func addFriendshipPoints(
 	ctx context.Context,
 	nk runtime.NakamaModule,

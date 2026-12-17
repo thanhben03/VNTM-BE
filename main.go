@@ -205,6 +205,15 @@ func InitModule(
 	if err := initializer.RegisterRpc("friend_get_garden_log", FriendGetGardenLogRPC); err != nil {
 		return err
 	}
+	if err := initializer.RegisterRpc("friend_send_gift", FriendSendGiftRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_list_gifts", FriendListGiftsRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("friend_claim_gift", FriendClaimGiftRPC); err != nil {
+		return err
+	}
 
 	err = RegisterAuthHooks(initializer)
 	if err != nil {

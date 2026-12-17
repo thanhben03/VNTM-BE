@@ -36,6 +36,7 @@ type FriendInteractResponse struct {
 	Reward           FriendInteractionRewardDTO `json:"reward"`
 	Friendship       FriendFriendshipDTO        `json:"friendship"`
 	InteractionQuota FriendInteractionQuotaDTO  `json:"interactionQuota"`
+	DailyQuest       *DailyQuestSummary         `json:"dailyQuest,omitempty"`
 	DiseaseType      string                     `json:"diseaseType,omitempty"`
 }
 
@@ -407,6 +408,8 @@ func FriendHelpWaterRPC(
 		)
 	}
 
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionHelpWaterFriend, Delta: 1}, now)
+
 	resp := FriendInteractResponse{
 		Action:       friendLogActionHelpWater,
 		TargetUserID: targetID,
@@ -422,6 +425,7 @@ func FriendHelpWaterRPC(
 		},
 		Friendship:       friendship,
 		InteractionQuota: buildInteractionQuota(cfg, dailyRec, targetID, isNPC, nowUnix),
+		DailyQuest:       questSummary,
 	}
 	raw, err := json.Marshal(resp)
 	return string(raw), err
@@ -553,6 +557,8 @@ func FriendHelpTreatDiseaseRPC(
 		)
 	}
 
+	questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionHelpTreatFriend, Delta: 1}, now)
+
 	resp := FriendInteractResponse{
 		Action:       friendLogActionHelpTreatDisease,
 		TargetUserID: targetID,
@@ -568,6 +574,7 @@ func FriendHelpTreatDiseaseRPC(
 		},
 		Friendship:       friendship,
 		InteractionQuota: buildInteractionQuota(cfg, dailyRec, targetID, isNPC, nowUnix),
+		DailyQuest:       questSummary,
 		DiseaseType:      treatedDiseaseType,
 	}
 	raw, err := json.Marshal(resp)

@@ -47,7 +47,12 @@ func isValidDailyQuestAction(action string) bool {
 		QuestActionFertilizePlant,
 		QuestActionHarvestPlant,
 		QuestActionTreatDisease,
-		QuestActionCollectFlowerCoin:
+		QuestActionCollectFlowerCoin,
+		QuestActionAddFriend,
+		QuestActionVisitFriend,
+		QuestActionHelpWaterFriend,
+		QuestActionHelpTreatFriend,
+		QuestActionSendFriendGift:
 		return true
 	default:
 		return false

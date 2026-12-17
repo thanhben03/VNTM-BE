@@ -15,6 +15,11 @@ const (
 	QuestActionHarvestPlant      = "harvest_plant"
 	QuestActionTreatDisease      = "treat_disease"
 	QuestActionCollectFlowerCoin = "collect_flower_coin"
+	QuestActionAddFriend         = "add_friend"
+	QuestActionVisitFriend       = "visit_friend_garden"
+	QuestActionHelpWaterFriend   = "help_water_friend"
+	QuestActionHelpTreatFriend   = "help_treat_friend"
+	QuestActionSendFriendGift    = "send_friend_gift"
 )
 
 const (

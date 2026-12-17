@@ -59,12 +59,13 @@ type FriendListRequest struct {
 }
 
 type FriendListResponse struct {
-	MyFriendCode string             `json:"myFriendCode"`
-	MaxFriends   int                `json:"maxFriends"`
-	Friends      []FriendSummaryDTO `json:"friends"`
-	Incoming     []FriendSummaryDTO `json:"incoming"`
-	Outgoing     []FriendSummaryDTO `json:"outgoing"`
-	Blocked      []FriendSummaryDTO `json:"blocked"`
+	MyFriendCode       string             `json:"myFriendCode"`
+	MaxFriends         int                `json:"maxFriends"`
+	UnclaimedGiftCount int                `json:"unclaimedGiftCount"`
+	Friends            []FriendSummaryDTO `json:"friends"`
+	Incoming           []FriendSummaryDTO `json:"incoming"`
+	Outgoing           []FriendSummaryDTO `json:"outgoing"`
+	Blocked            []FriendSummaryDTO `json:"blocked"`
 }
 
 type FriendSendRequestPayload struct {
@@ -73,8 +74,9 @@ type FriendSendRequestPayload struct {
 }
 
 type FriendSendRequestResponse struct {
-	Status string            `json:"status"`
-	Friend *FriendSummaryDTO `json:"friend,omitempty"`
+	Status     string             `json:"status"`
+	Friend     *FriendSummaryDTO  `json:"friend,omitempty"`
+	DailyQuest *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 type FriendRespondRequestPayload struct {
@@ -83,9 +85,10 @@ type FriendRespondRequestPayload struct {
 }
 
 type FriendRespondRequestResponse struct {
-	Status       string            `json:"status"`
-	TargetUserID string            `json:"targetUserId"`
-	Friend       *FriendSummaryDTO `json:"friend,omitempty"`
+	Status       string             `json:"status"`
+	TargetUserID string             `json:"targetUserId"`
+	Friend       *FriendSummaryDTO  `json:"friend,omitempty"`
+	DailyQuest   *DailyQuestSummary `json:"dailyQuest,omitempty"`
 }
 
 type FriendTargetPayload struct {
@@ -445,13 +448,25 @@ func FriendListRPC(
 	}
 
 	cfg := getFriendConfig()
+	dailyRec, _, day, dailyErr := readFriendDailyRecord(ctx, nk, callerID, now)
+	if dailyErr != nil {
+		dailyRec = defaultFriendDailyRecord()
+	}
+	friendships := batchReadFriendships(ctx, nk, cfg, callerID, userIDs)
+	inbox, _, inboxErr := readFriendGiftInbox(ctx, nk, callerID, day)
+	unclaimedGifts := 0
+	if inboxErr == nil {
+		unclaimedGifts = len(inbox.Gifts)
+	}
+
 	resp := FriendListResponse{
-		MyFriendCode: myProfile.FriendCode,
-		MaxFriends:   cfg.MaxFriends,
-		Friends:      []FriendSummaryDTO{},
-		Incoming:     []FriendSummaryDTO{},
-		Outgoing:     []FriendSummaryDTO{},
-		Blocked:      []FriendSummaryDTO{},
+		MyFriendCode:       myProfile.FriendCode,
+		MaxFriends:         cfg.MaxFriends,
+		UnclaimedGiftCount: unclaimedGifts,
+		Friends:            []FriendSummaryDTO{},
+		Incoming:           []FriendSummaryDTO{},
+		Outgoing:           []FriendSummaryDTO{},
+		Blocked:            []FriendSummaryDTO{},
 	}
 
 	if filter == "all" || filter == "friends" {
@@ -475,6 +490,13 @@ func FriendListRPC(
 			socials[uid],
 			fallbackTime,
 		)
+		if state == nakamaFriendStateFriend {
+			if rel, ok := friendships[uid]; ok {
+				dto.FriendshipLevel = rel.Level
+				dto.FriendshipPoints = rel.Points
+			}
+			dto.CanSendGiftToday = !dailyRec.GiftedFriends[uid]
+		}
 		switch state {
 		case nakamaFriendStateFriend:
 			resp.Friends = append(resp.Friends, dto)
@@ -602,15 +624,20 @@ func FriendSendRequestRPC(
 
 	status := "sent"
 	relation := friendRelationInviteSent
+	var questSummary *DailyQuestSummary
 	if isAutoAccept {
 		status = "accepted"
 		relation = friendRelationFriend
+		now := friendNowFn()
+		questSummary = recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionAddFriend, Delta: 1}, now)
+		_ = recordDailyQuestProgress(ctx, logger, nk, targetID, DailyQuestEvent{Action: QuestActionAddFriend, Delta: 1}, now)
 	}
 
 	summary, _ := buildSingleFriendSummary(ctx, nk, targetID, relation)
 	resp := FriendSendRequestResponse{
-		Status: status,
-		Friend: summary,
+		Status:     status,
+		Friend:     summary,
+		DailyQuest: questSummary,
 	}
 	raw, err := json.Marshal(resp)
 	return string(raw), err
@@ -677,11 +704,15 @@ func FriendRespondRequestRPC(
 			}
 			return "", runtime.NewError("failed to accept friend request", 13)
 		}
+		now := friendNowFn()
+		questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionAddFriend, Delta: 1}, now)
+		_ = recordDailyQuestProgress(ctx, logger, nk, targetID, DailyQuestEvent{Action: QuestActionAddFriend, Delta: 1}, now)
 		summary, _ := buildSingleFriendSummary(ctx, nk, targetID, friendRelationFriend)
 		raw, err := json.Marshal(FriendRespondRequestResponse{
 			Status:       "accepted",
 			TargetUserID: targetID,
 			Friend:       summary,
+			DailyQuest:   questSummary,
 		})
 		return string(raw), err
 
