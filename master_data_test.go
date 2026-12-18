@@ -93,7 +93,7 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		}
 	})
 	result, err := reloadFixture(t, ctx, fixture)
-	if err != nil || len(result.Version) != 64 || result.Counts["pets"] == 0 || result.Counts["dailyQuestRounds"] == 0 || result.Counts["friendMax"] == 0 {
+	if err != nil || len(result.Version) != 64 || result.Counts["pets"] == 0 || result.Counts["dailyQuestRounds"] == 0 || result.Counts["friendMax"] == 0 || result.Counts["cloudUnlockMaxLayers"] == 0 {
 		t.Fatalf("result=%+v err=%v", result, err)
 	}
 	changed := masterDataFixture(t)
@@ -110,7 +110,8 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 	oldExp := expToNextLevel(1)
 	oldDailyQuests := listDailyQuestRounds()
 	oldFriendCfg := getFriendConfig()
-	for _, kind := range []string{"invalid", "invalid_shop_pet", "invalid_daily_quest", "invalid_friend_config", "missing", "storage_error"} {
+	oldCloudUnlockCfg := getCloudUnlockConfig()
+	for _, kind := range []string{"invalid", "invalid_shop_pet", "invalid_daily_quest", "invalid_friend_config", "invalid_cloud_unlock_config", "missing", "storage_error"} {
 		bad := masterDataFixture(t)
 		// Earlier catalogs differ, so a sequential partial publish is detectable.
 		candidateFlowers, parseErr := parseFlowerDefinitions([]byte(bad.objects[0].Value))
@@ -132,6 +133,8 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 			bad.objects[4].Value = `{"rounds":[]}`
 		case "invalid_friend_config":
 			bad.objects[5].Value = `{"maxFriends":0}`
+		case "invalid_cloud_unlock_config":
+			bad.objects[6].Value = `{"maxLayers":1,"layers":[]}`
 		case "missing":
 			bad.objects = bad.objects[:len(masterDataKeys)-1]
 		case "storage_error":
@@ -140,7 +143,7 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		if _, err := reloadFixture(t, ctx, bad); err == nil {
 			t.Fatalf("accepted %s", kind)
 		}
-		if !isPetItemID("pet_reload_test") || !reflect.DeepEqual(oldFlowers, listFlowerDefinitions()) || !reflect.DeepEqual(oldShop, listShopItemDefinitions()) || oldExp != expToNextLevel(1) || !reflect.DeepEqual(oldDailyQuests, listDailyQuestRounds()) || !reflect.DeepEqual(oldFriendCfg, getFriendConfig()) {
+		if !isPetItemID("pet_reload_test") || !reflect.DeepEqual(oldFlowers, listFlowerDefinitions()) || !reflect.DeepEqual(oldShop, listShopItemDefinitions()) || oldExp != expToNextLevel(1) || !reflect.DeepEqual(oldDailyQuests, listDailyQuestRounds()) || !reflect.DeepEqual(oldFriendCfg, getFriendConfig()) || !reflect.DeepEqual(oldCloudUnlockCfg, getCloudUnlockConfig()) {
 			t.Fatalf("%s changed active cache", kind)
 		}
 	}

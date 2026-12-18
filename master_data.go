@@ -21,7 +21,7 @@ var masterDataMu sync.RWMutex
 // Serialize reads and publication so overlapping reloads cannot publish out of order.
 var masterDataReloadMu sync.Mutex
 
-var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog", "daily_quest_catalog", "friend_config"}
+var masterDataKeys = []string{"flower_catalog", "level_config", "shop_catalog", "pet_catalog", "daily_quest_catalog", "friend_config", "cloud_unlock_config"}
 
 type masterDataReloadResult struct {
 	Version   string         `json:"version"`
@@ -107,6 +107,10 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	if err != nil {
 		return result, fmt.Errorf("friend_config: %w", err)
 	}
+	cloudUnlockCfg, err := parseCloudUnlockConfig(values["cloud_unlock_config"])
+	if err != nil {
+		return result, fmt.Errorf("cloud_unlock_config: %w", err)
+	}
 	// Persist one validated batch before publishing the in-memory catalogs.
 	writes := make([]*runtime.StorageWrite, 0, len(masterDataKeys))
 	for _, key := range masterDataKeys {
@@ -128,8 +132,9 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 		"levels":           len(levels),
 		"shopItems":        len(shop),
 		"pets":             len(pets.Pets),
-		"dailyQuestRounds": len(dailyQuests.Rounds),
-		"friendMax":        friendCfg.MaxFriends,
+		"dailyQuestRounds":     len(dailyQuests.Rounds),
+		"friendMax":            friendCfg.MaxFriends,
+		"cloudUnlockMaxLayers": cloudUnlockCfg.MaxLayers,
 	}
 	// Validation finishes before any active state changes. Publish all catalogs together.
 	masterDataMu.Lock()
@@ -139,6 +144,7 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	petCatalog = pets
 	dailyQuestCatalog = dailyQuests
 	activeFriendConfig = friendCfg
+	activeCloudUnlockConfig = cloneCloudUnlockConfig(cloudUnlockCfg)
 	masterDataMu.Unlock()
 	return result, nil
 }

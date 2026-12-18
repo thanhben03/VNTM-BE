@@ -1,0 +1,82 @@
+{
+  "maxLayers": 12,
+  "layers": [
+    {
+      "layerNumber": 2,
+      "requiredLevel": 2,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 3,
+      "requiredLevel": 4,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 4,
+      "requiredLevel": 6,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 5,
+      "requiredLevel": 8,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 6,
+      "requiredLevel": 10,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 7,
+      "requiredLevel": 12,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 8,
+      "requiredLevel": 14,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 9,
+      "requiredLevel": 16,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 10,
+      "requiredLevel": 18,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 11,
+      "requiredLevel": 20,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    },
+    {
+      "layerNumber": 12,
+      "requiredLevel": 22,
+      "requiredItems": [
+        { "itemId": "vienngocthan", "quantity": 1 }
+      ]
+    }
+  ]
+}

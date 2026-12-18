@@ -48,6 +48,9 @@ func InitModule(
 	if err := bootstrapFriendConfig(ctx, nk); err != nil {
 		return err
 	}
+	if err := bootstrapCloudUnlockConfig(ctx, nk); err != nil {
+		return err
+	}
 
 	err := initializer.RegisterRpc("ping", PingRPC)
 	if err != nil {
@@ -125,7 +128,10 @@ func InitModule(
 	if err := initializer.RegisterRpc("get_player_cloud_layers", GetPlayerCloudLayersRPC); err != nil {
 		return err
 	}
-	if err := initializer.RegisterRpc("update_cloud_layers", UpdateCloudLayersRPC); err != nil {
+	if err := initializer.RegisterRpc("get_cloud_unlock_config", GetCloudUnlockConfigRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("unlock_next_cloud_layer", UnlockNextCloudLayerRPC); err != nil {
 		return err
 	}
 	if err := initializer.RegisterRpc("get_player_decor", GetPlayerDecorRPC); err != nil {
