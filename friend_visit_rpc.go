@@ -28,6 +28,7 @@ type FriendInteractionQuotaDTO struct {
 
 type FriendGetGardenResponse struct {
 	Owner               FriendSummaryDTO          `json:"owner"`
+	OwnerResources      *PlayerResources          `json:"ownerResources,omitempty"`
 	UnlockedCloudLayers int                       `json:"unlockedCloudLayers"`
 	Garden              PlayerGarden              `json:"garden"`
 	Decor               PlayerDecor               `json:"decor"`
@@ -98,8 +99,18 @@ func FriendGetGardenRPC(
 		unlockedCount, garden, decor, pets := buildNPCGardenSnapshot(npc, nowUnix)
 		applyNPCDailyOverlay(&garden, npc.NPCID, dailyRec, nowUnix)
 		questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionVisitFriend, Delta: 1}, now)
+		npcRes := decoratePlayerResources(PlayerResources{
+			Coin:                999999,
+			Gem:                 9999,
+			Energy:              100,
+			Level:               npc.Level,
+			Exp:                 0,
+			UnlockedCloudLayers: unlockedCount,
+		})
+		npcRes.ExpProgress = 1
 		resp := FriendGetGardenResponse{
 			Owner:               buildNPCFriendSummary(npc, nowUnix),
+			OwnerResources:      &npcRes,
 			UnlockedCloudLayers: unlockedCount,
 			Garden:              garden,
 			Decor:               decor,
@@ -164,6 +175,7 @@ func FriendGetGardenRPC(
 	decor := defaultPlayerDecor()
 	pets := defaultPlayerPets()
 	pendingGifts := []FriendGiftItem{}
+	ownerRes := defaultPlayerResources()
 	level := 1
 	var social PlayerSocialProfile
 
@@ -201,6 +213,7 @@ func FriendGetGardenRPC(
 		case o.GetCollection() == playerStateCollection && o.GetKey() == playerStateKey:
 			var res PlayerResources
 			if json.Unmarshal([]byte(o.GetValue()), &res) == nil {
+				ownerRes = normalizePlayerResources(res)
 				if res.Level >= 1 {
 					level = res.Level
 				}
@@ -237,10 +250,17 @@ func FriendGetGardenRPC(
 	quota := buildInteractionQuota(cfg, dailyRec, targetID, false, nowUnix)
 	owner.CanSendGiftToday = quota.CanSendGiftToday
 
+	if wallet, walletErr := readPlayerWallet(ctx, nk, targetID); walletErr == nil && len(wallet) > 0 {
+		ownerRes = applyWalletToResources(ownerRes, wallet)
+	}
+	ownerRes.UnlockedCloudLayers = cloudLayers.UnlockedCount
+	decoratedOwnerRes := decoratePlayerResources(ownerRes)
+
 	questSummary := recordDailyQuestProgress(ctx, logger, nk, callerID, DailyQuestEvent{Action: QuestActionVisitFriend, Delta: 1}, now)
 
 	resp := FriendGetGardenResponse{
 		Owner:               owner,
+		OwnerResources:      &decoratedOwnerRes,
 		UnlockedCloudLayers: cloudLayers.UnlockedCount,
 		Garden:              garden,
 		Decor:               decor,

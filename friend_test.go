@@ -118,6 +118,13 @@ func (m *friendMockNakama) UsersGetId(_ context.Context, userIDs []string, _ []s
 	return out, nil
 }
 
+func (m *friendMockNakama) AccountGetId(_ context.Context, userID string) (*api.Account, error) {
+	return &api.Account{
+		User:   m.users[userID],
+		Wallet: "{}",
+	}, nil
+}
+
 func (m *friendMockNakama) setEdge(src, dst string, state int32) {
 	if m.edges[src] == nil {
 		m.edges[src] = make(map[string]int32)
