@@ -1045,6 +1045,36 @@
 				"summary": "Chú mèo pháp sư huyền bí bậc SSR.",
 				"desc": "Chú mèo pháp sư huyền bí với quyền năng kỳ diệu, bảo vệ và tô điểm cho khu vườn trên mây."
 			}
+		],
+		"tool": [
+			{
+				"shopItemId": "tool_pesticide",
+				"grantType": "tool",
+				"grantItemId": "item_pesticide",
+				"nameItem": "Vợt bắt sâu",
+				"quantity": 1,
+				"coinPrice": 150,
+				"gemPrice": 0,
+				"requiredLevel": 1,
+				"maxOwned": 99,
+				"disabled": false,
+				"summary": "Diệt sâu bệnh và bảo vệ cây trong 12 giờ.",
+				"desc": "Kéo công cụ bắt sâu lên cây đang bị sâu bệnh để tiêu diệt sâu, thu thập bọ và bảo vệ cây trong 12 giờ."
+			},
+			{
+				"shopItemId": "vienngocthan",
+				"grantType": "tool",
+				"grantItemId": "vienngocthan",
+				"nameItem": "Viên ngọc thần",
+				"quantity": 1,
+				"coinPrice": 2000,
+				"gemPrice": 0,
+				"requiredLevel": 1,
+				"maxOwned": 1,
+				"disabled": false,
+				"summary": "Dùng để mở tầng mây mới.",
+				"desc": "Viên ngọc thần quý giá, dùng để mở tầng mây mới và khám phá những khu vườn tuyệt đẹp trên mây."
+			}
 		]
 	}
 }

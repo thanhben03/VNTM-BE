@@ -215,6 +215,9 @@ func PurchaseShopItemRPC(
 
 	invCopy := inv
 	grantQuantity := def.Quantity * purchaseQuantity
+	if err := validateShopPurchaseOwnershipLimit(inv, def, grantQuantity); err != nil {
+		return "", err
+	}
 	if err := grantShopItemQuantity(&invCopy, def, grantQuantity); err != nil {
 		return "", err
 	}
@@ -330,6 +333,23 @@ func normalizedRequiredLevel(requiredLevel int) int {
 	return requiredLevel
 }
 
+func validateShopPurchaseOwnershipLimit(inv PlayerInventory, def ShopItemDefinition, grantQuantity int) error {
+	if def.MaxOwned < 1 {
+		return nil
+	}
+	owned := InventoryItemQuantity(inv, def.GrantItemID)
+	if def.MaxOwned == 1 && owned >= 1 {
+		return runtime.NewError("item already owned", 9)
+	}
+	if owned >= def.MaxOwned {
+		return runtime.NewError("item max owned limit reached", 9)
+	}
+	if owned+grantQuantity > def.MaxOwned {
+		return runtime.NewError("purchase exceeds item max owned limit", 9)
+	}
+	return nil
+}
+
 func grantShopItem(inv *PlayerInventory, def ShopItemDefinition) error {
 	return grantShopItemQuantity(inv, def, def.Quantity)
 }
@@ -346,7 +366,7 @@ func grantShopItemQuantity(inv *PlayerInventory, def ShopItemDefinition, quantit
 		return AddSeed(inv, def.GrantItemID, quantity)
 	case shopGrantTypeDecor:
 		return AddItem(inv, def.GrantItemID, quantity)
-	case shopGrantTypeItem, shopGrantTypeFertilizer:
+	case shopGrantTypeItem, shopGrantTypeFertilizer, shopGrantTypeTool:
 		return AddItem(inv, def.GrantItemID, quantity)
 	case shopGrantTypePet:
 		if !isPetItemID(def.GrantItemID) {

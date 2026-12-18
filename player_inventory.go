@@ -232,3 +232,18 @@ func AddPot(inv *PlayerInventory, itemID string, quantity int) error {
 func AddSeed(inv *PlayerInventory, itemID string, quantity int) error {
 	return AddInventoryItem(inv, itemID, quantity)
 }
+
+// InventoryItemQuantity returns the current owned quantity of itemID in inv.
+func InventoryItemQuantity(inv PlayerInventory, itemID string) int {
+	id := strings.TrimSpace(itemID)
+	if id == "" {
+		return 0
+	}
+	total := 0
+	for _, stack := range inv.Items {
+		if strings.TrimSpace(stack.ItemID) == id && stack.Quantity > 0 {
+			total += stack.Quantity
+		}
+	}
+	return total
+}

@@ -31,6 +31,7 @@ const (
 	shopGrantTypeItem       = "item"
 	shopGrantTypeFertilizer = "fertilizer"
 	shopGrantTypePet        = "pet"
+	shopGrantTypeTool       = "tool"
 )
 
 type ShopItemDefinition struct {
@@ -42,6 +43,7 @@ type ShopItemDefinition struct {
 	CoinPrice     int    `json:"coinPrice,omitempty"`
 	GemPrice      int    `json:"gemPrice,omitempty"`
 	RequiredLevel int    `json:"requiredLevel,omitempty"`
+	MaxOwned      int    `json:"maxOwned,omitempty"`
 	Disabled      bool   `json:"disabled,omitempty"`
 
 	Summary      string                     `json:"summary,omitempty"`
@@ -281,6 +283,12 @@ func validateShopItemDefinitions(defs []ShopItemDefinition) ([]ShopItemDefinitio
 		if def.RequiredLevel < 0 {
 			return nil, fmt.Errorf("items[%d].requiredLevel cannot be negative", i)
 		}
+		if def.MaxOwned < 0 {
+			return nil, fmt.Errorf("items[%d].maxOwned cannot be negative", i)
+		}
+		if def.MaxOwned > 0 && def.Quantity > def.MaxOwned {
+			return nil, fmt.Errorf("items[%d].quantity cannot exceed maxOwned", i)
+		}
 		if def.CoinPrice < 0 || def.GemPrice < 0 {
 			return nil, fmt.Errorf("items[%d].coinPrice and gemPrice cannot be negative", i)
 		}
@@ -326,7 +334,9 @@ func normalizeShopGrantType(grantType string) string {
 		return shopGrantTypePet
 	case "decoration", shopGrantTypeDecor:
 		return shopGrantTypeDecor
-	case "flower", "tool", shopGrantTypeItem:
+	case "tools", shopGrantTypeTool:
+		return shopGrantTypeTool
+	case "flower", shopGrantTypeItem:
 		return shopGrantTypeItem
 	default:
 		return ""
@@ -459,6 +469,8 @@ func normalizeShopCategory(category string) string {
 		return shopGrantTypeDecor
 	case "pets":
 		return shopGrantTypePet
+	case "tools":
+		return shopGrantTypeTool
 	default:
 		return category
 	}
@@ -521,6 +533,8 @@ func shopCategoryForGrantType(grantType string) string {
 		return "pet"
 	case shopGrantTypeDecor:
 		return "decor"
+	case shopGrantTypeTool:
+		return "tool"
 	default:
 		return "flower"
 	}
@@ -594,8 +608,25 @@ func shopItemDefinitionWithDetailText(def ShopItemDefinition) ShopItemDefinition
 	case shopGrantTypePet:
 		def.DetailMainText = renderPetShopItemMainText(def)
 		def.DetailSideText = renderPetShopItemSideText(def)
+	case shopGrantTypeTool:
+		def.DetailMainText = strings.TrimSpace(def.Summary)
+		def.DetailSideText = renderToolShopItemSideText(def)
 	}
 	return def
+}
+
+func renderToolShopItemSideText(def ShopItemDefinition) string {
+	lines := make([]string, 0, 3)
+	if desc := strings.TrimSpace(def.Desc); desc != "" {
+		lines = append(lines, desc)
+	}
+	lines = append(lines, fmt.Sprintf("Cấp độ yêu cầu: %d", normalizedRequiredLevel(def.RequiredLevel)))
+	if def.MaxOwned == 1 {
+		lines = append(lines, "Giới hạn sở hữu: 1 (chỉ mua 1 lần)")
+	} else if def.MaxOwned > 1 {
+		lines = append(lines, fmt.Sprintf("Giới hạn sở hữu: tối đa %d", def.MaxOwned))
+	}
+	return strings.Join(lines, "\n\n")
 }
 
 func renderPetShopItemMainText(def ShopItemDefinition) string {
