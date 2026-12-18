@@ -96,6 +96,9 @@ func reloadMasterDataFromDirectory(ctx context.Context, nk runtime.NakamaModule,
 	if err != nil {
 		return result, fmt.Errorf("pet_catalog: %w", err)
 	}
+	if err := validateShopPetReferences(shop, pets); err != nil {
+		return result, fmt.Errorf("shop_catalog: %w", err)
+	}
 	dailyQuests, err := parseDailyQuestCatalog(values["daily_quest_catalog"])
 	if err != nil {
 		return result, fmt.Errorf("daily_quest_catalog: %w", err)

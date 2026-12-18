@@ -77,3 +77,22 @@ func GetPetCatalogRPC(ctx context.Context, _ runtime.Logger, _ *sql.DB, _ runtim
 	raw, err := json.Marshal(petCatalog)
 	return string(raw), err
 }
+
+func currentPetCatalog() PetCatalog {
+	masterDataMu.RLock()
+	defer masterDataMu.RUnlock()
+	out := PetCatalog{Pets: append([]PetDefinition(nil), petCatalog.Pets...)}
+	return out
+}
+
+func petDefinitionByID(itemID string) (PetDefinition, bool) {
+	masterDataMu.RLock()
+	defer masterDataMu.RUnlock()
+	itemID = strings.TrimSpace(itemID)
+	for _, pet := range petCatalog.Pets {
+		if pet.ID == itemID {
+			return pet, true
+		}
+	}
+	return PetDefinition{}, false
+}

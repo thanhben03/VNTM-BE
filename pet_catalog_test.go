@@ -9,7 +9,7 @@ import (
 
 func TestPetCatalogValidation(t *testing.T) {
 	valid, err := parsePetCatalog(defaultPetCatalog)
-	if err != nil || len(valid.Pets) != 2 {
+	if err != nil || len(valid.Pets) != 6 {
 		t.Fatalf("default catalog: %v", err)
 	}
 	for _, raw := range []string{
@@ -34,7 +34,7 @@ func TestPetCatalogRPCRequiresSession(t *testing.T) {
 		t.Fatal(err)
 	}
 	var got PetCatalog
-	if err := json.Unmarshal([]byte(raw), &got); err != nil || len(got.Pets) != 2 {
+	if err := json.Unmarshal([]byte(raw), &got); err != nil || len(got.Pets) != 6 {
 		t.Fatalf("catalog response: %s, %v", raw, err)
 	}
 }

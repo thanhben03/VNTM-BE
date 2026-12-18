@@ -965,6 +965,86 @@
 				"goldPerHour": 5,
 				"harvestBonus": 10
 			}
+		],
+		"pet": [
+			{
+				"shopItemId": "pet_meomay",
+				"grantType": "pet",
+				"grantItemId": "pet_meomay",
+				"nameItem": "Mèo Mây",
+				"quantity": 1,
+				"coinPrice": 800,
+				"gemPrice": 10,
+				"requiredLevel": 1,
+				"disabled": false,
+				"summary": "Thú nuôi hiền lành đồng hành trên tầng mây.",
+				"desc": "Chú mèo dễ thương với bộ lông mềm mại, thích chơi đùa và ngủ thiến trong góc vườn."
+			},
+			{
+				"shopItemId": "pet_shiba",
+				"grantType": "pet",
+				"grantItemId": "pet_shiba",
+				"nameItem": "Chó Shiba",
+				"quantity": 1,
+				"coinPrice": 1000,
+				"gemPrice": 12,
+				"requiredLevel": 1,
+				"disabled": false,
+				"summary": "Chú chó trung thành năng động cho khu vườn.",
+				"desc": "Chú chó Shiba dễ thương với bộ lông mềm mại, thích chơi đùa và ngủ thiến trong góc vườn."
+			},
+			{
+				"shopItemId": "pet_monkey",
+				"grantType": "pet",
+				"grantItemId": "pet_monkey",
+				"nameItem": "Monkey",
+				"quantity": 1,
+				"coinPrice": 2000,
+				"gemPrice": 25,
+				"requiredLevel": 3,
+				"disabled": false,
+				"summary": "Chú khỉ tinh nghịch, hoạt bát trên mây.",
+				"desc": "Chú khỉ tinh nghịch, thích chuyền cành và khám phá khu vườn trên mây."
+			},
+			{
+				"shopItemId": "pet_fox",
+				"grantType": "pet",
+				"grantItemId": "pet_fox",
+				"nameItem": "Fox",
+				"quantity": 1,
+				"coinPrice": 2500,
+				"gemPrice": 30,
+				"requiredLevel": 5,
+				"disabled": false,
+				"summary": "Chú cáo lanh lợi với chiếc đuôi bồng bềnh.",
+				"desc": "Chú cáo lanh lợi với chiếc đuôi bồng bềnh, mang nét duyên dáng đến khu vườn trên mây."
+			},
+			{
+				"shopItemId": "pet_meoholo",
+				"grantType": "pet",
+				"grantItemId": "pet_meoholo",
+				"nameItem": "Mèo Hồ Lô",
+				"quantity": 1,
+				"coinPrice": 3000,
+				"gemPrice": 35,
+				"requiredLevel": 7,
+				"disabled": false,
+				"summary": "Chú mèo mang chiếc hồ lô phép thuật may mắn.",
+				"desc": "Chú mèo mang chiếc hồ lô phép thuật, đem lại may mắn cho khu vườn trên mây."
+			},
+			{
+				"shopItemId": "pet_meophapsu",
+				"grantType": "pet",
+				"grantItemId": "pet_meophapsu",
+				"nameItem": "Mèo Pháp Sư",
+				"quantity": 1,
+				"coinPrice": 5000,
+				"gemPrice": 60,
+				"requiredLevel": 10,
+				"disabled": false,
+				"summary": "Chú mèo pháp sư huyền bí bậc SSR.",
+				"desc": "Chú mèo pháp sư huyền bí với quyền năng kỳ diệu, bảo vệ và tô điểm cho khu vườn trên mây."
+			}
 		]
 	}
 }

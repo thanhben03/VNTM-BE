@@ -97,6 +97,7 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		t.Fatalf("result=%+v err=%v", result, err)
 	}
 	changed := masterDataFixture(t)
+	changed.objects[2].Value = `{"items":{"pet":[{"shopItemId":"pet_reload_test","grantType":"pet","grantItemId":"pet_reload_test","nameItem":"Test Pet","quantity":1,"coinPrice":100}]}}`
 	changed.objects[3].Value = `{"pets":[{"id":"pet_reload_test","name":"Test","description":"Reloaded","rarity":"R"}]}`
 	changed.objects[4].Value = `{"rounds":[{"round":1,"tasks":[{"taskId":"reload_t1","action":"plant_seed","target":1,"description":"Trồng 1 cây"},{"taskId":"reload_t2","action":"water_plant","target":1,"description":"Tưới 1 cây"},{"taskId":"reload_t3","action":"harvest_plant","target":1,"description":"Thu 1 cây"}],"reward":{"type":"coin","quantity":50}}]}`
 	next, err := reloadFixture(t, ctx, changed)
@@ -109,7 +110,7 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 	oldExp := expToNextLevel(1)
 	oldDailyQuests := listDailyQuestRounds()
 	oldFriendCfg := getFriendConfig()
-	for _, kind := range []string{"invalid", "invalid_daily_quest", "invalid_friend_config", "missing", "storage_error"} {
+	for _, kind := range []string{"invalid", "invalid_shop_pet", "invalid_daily_quest", "invalid_friend_config", "missing", "storage_error"} {
 		bad := masterDataFixture(t)
 		// Earlier catalogs differ, so a sequential partial publish is detectable.
 		candidateFlowers, parseErr := parseFlowerDefinitions([]byte(bad.objects[0].Value))
@@ -125,6 +126,8 @@ func TestMasterDataReloadPublicationAndFailure(t *testing.T) {
 		switch kind {
 		case "invalid":
 			bad.objects[3].Value = `{"pets":[]}`
+		case "invalid_shop_pet":
+			bad.objects[2].Value = `{"items":{"pet":[{"shopItemId":"pet_unknown","grantType":"pet","grantItemId":"pet_unknown","nameItem":"Unknown","quantity":1,"coinPrice":100}]}}`
 		case "invalid_daily_quest":
 			bad.objects[4].Value = `{"rounds":[]}`
 		case "invalid_friend_config":

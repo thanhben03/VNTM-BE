@@ -348,6 +348,11 @@ func grantShopItemQuantity(inv *PlayerInventory, def ShopItemDefinition, quantit
 		return AddItem(inv, def.GrantItemID, quantity)
 	case shopGrantTypeItem, shopGrantTypeFertilizer:
 		return AddItem(inv, def.GrantItemID, quantity)
+	case shopGrantTypePet:
+		if !isPetItemID(def.GrantItemID) {
+			return runtime.NewError("invalid pet itemId", 13)
+		}
+		return AddItem(inv, def.GrantItemID, quantity)
 	default:
 		return runtime.NewError("grantType is invalid", 13)
 	}

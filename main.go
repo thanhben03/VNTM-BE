@@ -36,6 +36,9 @@ func InitModule(
 	if err := bootstrapShopItemDefinitionsStorage(ctx, nk); err != nil {
 		return err
 	}
+	if err := validateShopPetReferences(listShopItemDefinitions(), currentPetCatalog()); err != nil {
+		logger.Warn("Active shop catalog references unknown pets: %v. Startup prefers persisted catalog Storage over the bundled JSON.", err)
+	}
 	if err := bootstrapLevelDefinitionsStorage(ctx, nk); err != nil {
 		return err
 	}

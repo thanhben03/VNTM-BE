@@ -30,6 +30,7 @@ const (
 	shopGrantTypeDecor      = "decor"
 	shopGrantTypeItem       = "item"
 	shopGrantTypeFertilizer = "fertilizer"
+	shopGrantTypePet        = "pet"
 )
 
 type ShopItemDefinition struct {
@@ -321,6 +322,8 @@ func normalizeShopGrantType(grantType string) string {
 		return shopGrantTypeSeed
 	case shopGrantTypeFertilizer:
 		return shopGrantTypeFertilizer
+	case "pets", shopGrantTypePet:
+		return shopGrantTypePet
 	case "decoration", shopGrantTypeDecor:
 		return shopGrantTypeDecor
 	case "flower", "tool", shopGrantTypeItem:
@@ -454,6 +457,8 @@ func normalizeShopCategory(category string) string {
 	switch category {
 	case "decoration":
 		return shopGrantTypeDecor
+	case "pets":
+		return shopGrantTypePet
 	default:
 		return category
 	}
@@ -512,6 +517,8 @@ func shopCategoryForGrantType(grantType string) string {
 		return "seed"
 	case shopGrantTypeFertilizer:
 		return "fertilizer"
+	case shopGrantTypePet:
+		return "pet"
 	case shopGrantTypeDecor:
 		return "decor"
 	default:
@@ -584,8 +591,65 @@ func shopItemDefinitionWithDetailText(def ShopItemDefinition) ShopItemDefinition
 	case shopGrantTypeFertilizer:
 		def.DetailMainText = strings.TrimSpace(def.Summary)
 		def.DetailSideText = fmt.Sprintf("%s\n\nCấp độ yêu cầu: %d", def.Desc, normalizedRequiredLevel(def.RequiredLevel))
+	case shopGrantTypePet:
+		def.DetailMainText = renderPetShopItemMainText(def)
+		def.DetailSideText = renderPetShopItemSideText(def)
 	}
 	return def
+}
+
+func renderPetShopItemMainText(def ShopItemDefinition) string {
+	lines := make([]string, 0, 3)
+	if petDef, ok := petDefinitionByID(def.GrantItemID); ok && strings.TrimSpace(petDef.Rarity) != "" {
+		lines = append(lines, fmt.Sprintf("Độ hiếm: <color=%s>%s</color>", petRarityColor(petDef.Rarity), petDef.Rarity))
+	}
+	lines = append(lines, fmt.Sprintf("Cấp độ: <color=#FF66FF>%d</color>", normalizedRequiredLevel(def.RequiredLevel)))
+	if summary := strings.TrimSpace(def.Summary); summary != "" {
+		lines = append(lines, summary)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func renderPetShopItemSideText(def ShopItemDefinition) string {
+	desc := strings.TrimSpace(def.Desc)
+	if desc == "" {
+		if petDef, ok := petDefinitionByID(def.GrantItemID); ok {
+			desc = strings.TrimSpace(petDef.Description)
+		}
+	}
+	lines := make([]string, 0, 3)
+	if desc != "" {
+		lines = append(lines, fmt.Sprintf("<color=#00FF00>Mô tả: </color>%s", desc))
+	}
+	lines = append(lines, "Có thể mua nhiều và đặt tối đa 1 thú nuôi trên mỗi tầng mây.")
+	return strings.Join(lines, "\n\n")
+}
+
+func petRarityColor(rarity string) string {
+	switch strings.ToUpper(strings.TrimSpace(rarity)) {
+	case "SSR":
+		return "#FFD700"
+	case "SR":
+		return "#FF66FF"
+	default:
+		return "#66CCFF"
+	}
+}
+
+func validateShopPetReferences(defs []ShopItemDefinition, catalog PetCatalog) error {
+	validPets := make(map[string]struct{}, len(catalog.Pets))
+	for _, pet := range catalog.Pets {
+		validPets[strings.TrimSpace(pet.ID)] = struct{}{}
+	}
+	for _, def := range defs {
+		if def.GrantType != shopGrantTypePet {
+			continue
+		}
+		if _, ok := validPets[strings.TrimSpace(def.GrantItemID)]; !ok {
+			return fmt.Errorf("shop item %q references unknown pet %q", def.ShopItemID, def.GrantItemID)
+		}
+	}
+	return nil
 }
 
 func renderDecorShopItemSideText(def ShopItemDefinition) string {
