@@ -57,6 +57,9 @@ func InitModule(
 	if err := initializer.RegisterRpc("get_player_resources", GetPlayerResourcesRPC); err != nil {
 		return err
 	}
+	if err := initializer.RegisterRpc("update_player_display_name", UpdatePlayerDisplayNameRPC); err != nil {
+		return err
+	}
 	if err := initializer.RegisterRpc("debug_level_up", DebugLevelUpRPC); err != nil {
 		return err
 	}
