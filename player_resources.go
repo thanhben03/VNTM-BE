@@ -22,6 +22,7 @@ type PlayerResources struct {
 	ExpToNextLevel      int     `json:"expToNextLevel,omitempty"`
 	ExpProgress         float64 `json:"expProgress,omitempty"`
 	UnlockedCloudLayers int     `json:"unlockedCloudLayers"`
+	Title               string  `json:"title,omitempty"`
 	WalletMigrated      bool    `json:"walletMigrated,omitempty"`
 }
 
@@ -93,6 +94,7 @@ func playerResourcesForStorage(resources PlayerResources) PlayerResources {
 	resources.Gem = 0
 	resources.ExpToNextLevel = 0
 	resources.ExpProgress = 0
+	resources.Title = ""
 	resources.WalletMigrated = true
 	return resources
 }

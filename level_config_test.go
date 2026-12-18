@@ -72,7 +72,7 @@ func TestDecoratePlayerResources(t *testing.T) {
 	})
 
 	setLevelDefinitions([]LevelDefinition{
-		{Level: 1, ExpToNext: 100},
+		{Level: 1, ExpToNext: 100, Title: "Tân thủ"},
 		{Level: 2, ExpToNext: 0},
 	})
 
@@ -83,9 +83,15 @@ func TestDecoratePlayerResources(t *testing.T) {
 	if resources.ExpProgress != 0.25 {
 		t.Fatalf("got expProgress %f", resources.ExpProgress)
 	}
+	if resources.Title != "Tân thủ" {
+		t.Fatalf("got title %q", resources.Title)
+	}
 
 	resources = decoratePlayerResources(PlayerResources{Level: 2, Exp: 0})
 	if resources.ExpToNextLevel != 0 || resources.ExpProgress != 1 {
 		t.Fatalf("unexpected max level resources %#v", resources)
+	}
+	if resources.Title != "Tân thủ" {
+		t.Fatalf("got fallback title %q", resources.Title)
 	}
 }

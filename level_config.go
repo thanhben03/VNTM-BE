@@ -24,6 +24,7 @@ const (
 type LevelDefinition struct {
 	Level     int           `json:"level"`
 	ExpToNext int           `json:"expToNext"`
+	Title     string        `json:"title,omitempty"`
 	Rewards   []LevelReward `json:"rewards,omitempty"`
 }
 
@@ -264,8 +265,45 @@ func expToNextLevel(level int) int {
 	return expToNextByLevel[level]
 }
 
+func defaultPlayerTitleForLevel(level int) string {
+	switch {
+	case level >= 9:
+		return "Chúa tể vườn mây"
+	case level >= 7:
+		return "Nghệ nhân mây"
+	case level >= 5:
+		return "Người làm vườn"
+	case level >= 3:
+		return "Nông dân tập sự"
+	default:
+		return "Tân thủ"
+	}
+}
+
+func playerTitleForLevel(level int) string {
+	if level < 1 {
+		level = 1
+	}
+
+	masterDataMu.RLock()
+	defs := levelDefinitions
+	masterDataMu.RUnlock()
+
+	for _, def := range defs {
+		if def.Level == level {
+			if title := strings.TrimSpace(def.Title); title != "" {
+				return title
+			}
+			break
+		}
+	}
+
+	return defaultPlayerTitleForLevel(level)
+}
+
 func decoratePlayerResources(resources PlayerResources) PlayerResources {
 	resources = normalizePlayerResources(resources)
+	resources.Title = playerTitleForLevel(resources.Level)
 	resources.ExpToNextLevel = expToNextLevel(resources.Level)
 	if resources.ExpToNextLevel <= 0 {
 		resources.ExpProgress = 1
