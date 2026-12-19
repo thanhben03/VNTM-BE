@@ -403,6 +403,37 @@
 				"quantity": 1,
 				"coinPrice": 760,
 				"gemPrice": 13
+			},
+			{
+				"shopItemId": "pot_thanden",
+				"grantType": "pot",
+				"nameItem": "Chậu Thần Đèn",
+				"summary": "Chậu thần đèn huyền bí, mang may mắn và tài lộc.",
+				"desc": "Chậu thần đèn với thiết kế huyền bí, mang ý nghĩa may mắn và tài lộc. Chất liệu cao cấp, thích hợp trồng cây cảnh quý hiếm và trang trí không gian sang trọng.",
+				"priceByLevel": [
+					{
+						"minLevel": 1,
+						"maxLevel": 10,
+						"coinPrice": 720,
+						"gemPrice": 12
+					},
+					{
+						"minLevel": 11,
+						"maxLevel": 20,
+						"coinPrice": 980,
+						"gemPrice": 13
+					},
+					{
+						"minLevel": 21,
+						"maxLevel": 30,
+						"coinPrice": 1300,
+						"gemPrice": 15
+					}
+				],
+				"grantItemId": "pot_thanden",
+				"quantity": 1,
+				"coinPrice": 760,
+				"gemPrice": 13
 			}
 		],
 		"seed": [
