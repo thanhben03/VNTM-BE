@@ -41,14 +41,19 @@ func (s *coinStore) MultiUpdate(_ context.Context, _ []*runtime.AccountUpdate, w
 	return nil, results, nil
 }
 
-// withRoseCoinValue makes seed_rose worth value coins for the duration of the test.
+// withRoseCoinValue makes seed_rose worth value coins per pending coin (with optional base harvest coinReward).
 func withRoseCoinValue(t *testing.T, value int) {
+	withRoseCoinRewards(t, value, 0)
+}
+
+func withRoseCoinRewards(t *testing.T, pendingValue int, harvestCoinReward int) {
 	old := listFlowerDefinitions()
 	t.Cleanup(func() { setFlowerDefinitions(old) })
 	defs := listFlowerDefinitions()
 	for i := range defs {
 		if defs[i].SeedItemID == "seed_rose" {
-			defs[i].CoinValue = value
+			defs[i].CoinValue = pendingValue
+			defs[i].CoinReward = harvestCoinReward
 		}
 	}
 	setFlowerDefinitions(defs)
@@ -211,6 +216,55 @@ func TestHarvestCollectsAllCoins(t *testing.T) {
 		}
 		if store.multiCalls != 0 || len(store.writes) != 0 {
 			t.Fatal("stale harvest wrote state")
+		}
+	})
+}
+
+func TestHarvestGrantsFixedCoinRewardAndPendingCoins(t *testing.T) {
+	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "player")
+
+	t.Run("fixed coin reward without pending coins", func(t *testing.T) {
+		withRoseCoinRewards(t, 3, 100)
+		now := nowUnixSeconds()
+		store, _ := newCoinStore(t, func(p *PotPlant) { p.GrowthStartedAt = now - 60 }, now)
+		raw, err := HarvestPlantInPotRPC(ctx, fertilizerLogger{}, nil, store, `{"slotId":"0_0"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var resp harvestPlantResponse
+		if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+			t.Fatal(err)
+		}
+		if resp.Reward.CoinReward != 100 {
+			t.Fatalf("expected reward.coinReward=100, got %s", raw)
+		}
+		if resp.CoinReward != nil {
+			t.Fatalf("expected no pending coinReward, got %s", raw)
+		}
+		if len(store.wallets) != 1 || store.wallets[0].Changeset["coin"] != 100 || resp.Resources.Coin != 200 {
+			t.Fatalf("wallet not credited with fixed coin reward: %#v / %s", store.wallets, raw)
+		}
+	})
+
+	t.Run("fixed coin reward combined with pending coins", func(t *testing.T) {
+		withRoseCoinRewards(t, 3, 100)
+		store, _ := newCoinStore(t, nil, nowUnixSeconds())
+		raw, err := HarvestPlantInPotRPC(ctx, fertilizerLogger{}, nil, store, `{"slotId":"0_0"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var resp harvestPlantResponse
+		if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+			t.Fatal(err)
+		}
+		if resp.Reward.CoinReward != 100 {
+			t.Fatalf("expected reward.coinReward=100, got %s", raw)
+		}
+		if resp.CoinReward == nil || resp.CoinReward.Count != 10 || resp.CoinReward.Amount != 30 {
+			t.Fatalf("expected pending coinReward 10/30, got %s", raw)
+		}
+		if len(store.wallets) != 1 || store.wallets[0].Changeset["coin"] != 130 || resp.Resources.Coin != 230 {
+			t.Fatalf("wallet not credited with combined coin reward: %#v / %s", store.wallets, raw)
 		}
 	})
 }

@@ -64,3 +64,29 @@ func TestFlowerDefinitionsNeedExpRewardRefresh(t *testing.T) {
 		t.Fatal("did not expect refresh when storage already has exp reward")
 	}
 }
+
+func TestFlowerDefinitionsNeedCoinRewardRefresh(t *testing.T) {
+	storageDefs := []FlowerDefinition{
+		{SeedItemID: "seed_rose", RewardItemID: "flower_rose", RewardQuantity: 1},
+	}
+	fileDefs := []FlowerDefinition{
+		{SeedItemID: "seed_rose", RewardItemID: "flower_rose", RewardQuantity: 1, CoinReward: 100},
+	}
+
+	if !flowerDefinitionsNeedCoinRewardRefresh(storageDefs, fileDefs) {
+		t.Fatal("expected missing storage coin reward to need refresh")
+	}
+
+	storageDefs[0].CoinReward = 100
+	if flowerDefinitionsNeedCoinRewardRefresh(storageDefs, fileDefs) {
+		t.Fatal("did not expect refresh when storage already has coin reward")
+	}
+}
+
+func TestBundledFlowerCatalogHasHarvestCoinReward(t *testing.T) {
+	for _, def := range listFlowerDefinitions() {
+		if def.CoinReward < 1 {
+			t.Fatalf("%s has no coinReward", def.SeedItemID)
+		}
+	}
+}

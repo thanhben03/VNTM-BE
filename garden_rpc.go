@@ -756,10 +756,11 @@ type harvestCoinReward struct {
 }
 
 type harvestReward struct {
-	BugReward *InventoryItemStack `json:"-"`
-	ItemID    string              `json:"itemId"`
-	Quantity  int                 `json:"quantity"`
-	ExpReward int                 `json:"expReward,omitempty"`
+	BugReward  *InventoryItemStack `json:"-"`
+	ItemID     string              `json:"itemId"`
+	Quantity   int                 `json:"quantity"`
+	ExpReward  int                 `json:"expReward,omitempty"`
+	CoinReward int                 `json:"coinReward,omitempty"`
 	// Pending coins taken with the harvest; reported via harvestPlantResponse.CoinReward.
 	CoinCount  int `json:"-"`
 	CoinAmount int `json:"-"`
@@ -1028,14 +1029,17 @@ func HarvestPlantInPotRPC(
 	}
 
 	var walletUpdates []*runtime.WalletUpdate
-	if reward.CoinAmount > 0 {
+	totalCoinReward := reward.CoinReward + reward.CoinAmount
+	if totalCoinReward > 0 {
 		walletUpdates = []*runtime.WalletUpdate{{
 			UserID:    userID,
-			Changeset: map[string]int64{shopCurrencyCoin: int64(reward.CoinAmount)},
+			Changeset: map[string]int64{shopCurrencyCoin: int64(totalCoinReward)},
 			Metadata: map[string]interface{}{
-				"source":    "harvest_plant_in_pot",
-				"slotId":    body.SlotID,
-				"coinCount": reward.CoinCount,
+				"source":            "harvest_plant_in_pot",
+				"slotId":            body.SlotID,
+				"harvestCoinReward": reward.CoinReward,
+				"coinCount":         reward.CoinCount,
+				"pendingCoinAmount": reward.CoinAmount,
 			},
 		}}
 	}

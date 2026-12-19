@@ -7,6 +7,7 @@
       "rewardItemId": "flower_rose",
       "rewardQuantity": 1,
       "expReward": 20,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -19,6 +20,7 @@
       "rewardItemId": "flower_sunflower",
       "rewardQuantity": 1,
       "expReward": 35,
+      "coinReward": 150,
       "coinValue": 1,
       "disease": [
         "chuonchuon"
@@ -31,6 +33,7 @@
       "rewardItemId": "flower_tuyetduong",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -43,6 +46,7 @@
       "rewardItemId": "flower_ngoctrai",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -55,6 +59,7 @@
       "rewardItemId": "flower_mattroi",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "chuonchuon"
@@ -67,6 +72,7 @@
       "rewardItemId": "flower_duahaubiendi",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -79,6 +85,7 @@
       "rewardItemId": "flower_violet",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -91,6 +98,7 @@
       "rewardItemId": "flower_hongvu",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -103,6 +111,7 @@
       "rewardItemId": "flower_ngoclinh",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -115,6 +124,7 @@
       "rewardItemId": "flower_hoahong2",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -127,6 +137,7 @@
       "rewardItemId": "flower_lily",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -139,6 +150,7 @@
       "rewardItemId": "flower_sunny",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -151,6 +163,7 @@
       "rewardItemId": "flower_hoavang",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -163,6 +176,7 @@
       "rewardItemId": "flower_bamboo",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -175,6 +189,7 @@
       "rewardItemId": "flower_hoalion",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -187,6 +202,7 @@
       "rewardItemId": "flower_daisy",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -199,6 +215,7 @@
       "rewardItemId": "flower_dautinhlinh",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -211,6 +228,7 @@
       "rewardItemId": "flower_candidate",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -223,6 +241,7 @@
       "rewardItemId": "flower_lamanhsa",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -235,6 +254,7 @@
       "rewardItemId": "flower_maudon",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -247,6 +267,7 @@
       "rewardItemId": "flower_thanhlong",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -259,6 +280,7 @@
       "rewardItemId": "flower_thienngoc",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -271,6 +293,7 @@
       "rewardItemId": "flower_coconut",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -283,6 +306,7 @@
       "rewardItemId": "flower_nhatquang",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -295,6 +319,7 @@
       "rewardItemId": "flower_khevang",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -307,6 +332,7 @@
       "rewardItemId": "flower_cherry",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"
@@ -319,6 +345,7 @@
       "rewardItemId": "flower_mamxoi",
       "rewardQuantity": 1,
       "expReward": 25,
+      "coinReward": 100,
       "coinValue": 1,
       "disease": [
         "buom"

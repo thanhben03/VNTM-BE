@@ -22,6 +22,7 @@ type FlowerDefinition struct {
 	RewardItemID   string   `json:"rewardItemId"`
 	RewardQuantity int      `json:"rewardQuantity"`
 	ExpReward      int      `json:"expReward,omitempty"`
+	CoinReward     int      `json:"coinReward,omitempty"`
 	Disease        []string `json:"disease,omitempty"`
 	// Coins under the pot: CoinValue 0 disables them.
 	CoinValue           int   `json:"coinValue,omitempty"`
@@ -114,7 +115,7 @@ func bootstrapFlowerDefinitionsStorage(ctx context.Context, nk runtime.NakamaMod
 		path, fileErr := resolveFlowerCatalogPath()
 		if fileErr == nil {
 			raw, fileDefs, fileErr := readFlowerDefinitionsFile(path)
-			if fileErr == nil && (flowerDefinitionsNeedExpRewardRefresh(storageDefs, fileDefs) || flowerDefinitionsNeedCoinRefresh(storageDefs, fileDefs)) {
+			if fileErr == nil && (flowerDefinitionsNeedExpRewardRefresh(storageDefs, fileDefs) || flowerDefinitionsNeedCoinRewardRefresh(storageDefs, fileDefs) || flowerDefinitionsNeedCoinRefresh(storageDefs, fileDefs)) {
 				if err := writeFlowerDefinitionsStorage(ctx, nk, string(raw)); err != nil {
 					return err
 				}
@@ -175,6 +176,25 @@ func flowerDefinitionsNeedExpRewardRefresh(storageDefs []FlowerDefinition, fileD
 			continue
 		}
 		if fileExpRewardBySeed[def.SeedItemID] > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func flowerDefinitionsNeedCoinRewardRefresh(storageDefs []FlowerDefinition, fileDefs []FlowerDefinition) bool {
+	fileCoinRewardBySeed := make(map[string]int, len(fileDefs))
+	for _, def := range fileDefs {
+		if def.CoinReward > 0 {
+			fileCoinRewardBySeed[def.SeedItemID] = def.CoinReward
+		}
+	}
+
+	for _, def := range storageDefs {
+		if def.CoinReward > 0 {
+			continue
+		}
+		if fileCoinRewardBySeed[def.SeedItemID] > 0 {
 			return true
 		}
 	}
@@ -245,6 +265,9 @@ func validateFlowerDefinitions(defs []FlowerDefinition) ([]FlowerDefinition, err
 		}
 		if def.ExpReward < 0 {
 			return nil, fmt.Errorf("flowers[%d].expReward cannot be negative", i)
+		}
+		if def.CoinReward < 0 {
+			return nil, fmt.Errorf("flowers[%d].coinReward cannot be negative", i)
 		}
 		if def.CoinValue < 0 {
 			return nil, fmt.Errorf("flowers[%d].coinValue cannot be negative", i)

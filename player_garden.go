@@ -376,6 +376,7 @@ func gardenHarvestPlant(g *PlayerGarden, slotID string, nowUnix int64) (harvestR
 		ItemID:     def.RewardItemID,
 		Quantity:   def.RewardQuantity,
 		ExpReward:  def.ExpReward,
+		CoinReward: def.CoinReward,
 		BugReward:  bugReward,
 		CoinCount:  coinCount,
 		CoinAmount: coinCount * def.CoinValue,
