@@ -434,6 +434,37 @@
 				"quantity": 1,
 				"coinPrice": 760,
 				"gemPrice": 13
+			},
+			{
+				"shopItemId": "pot_echphieuluu",
+				"grantType": "pot",
+				"nameItem": "Chậu Ếch Phiêu Lưu",
+				"summary": "Chậu ếch phiêu lưu độc đáo, trang trí vui nhộn.",
+				"desc": "Chậu ếch phiêu lưu với thiết kế vui nhộn, tạo điểm nhấn cho khu vườn của bạn. Chất liệu bền bỉ, thích hợp trồng cây nhỏ và trang trí không gian ngoài trời.",
+				"priceByLevel": [
+					{
+						"minLevel": 1,
+						"maxLevel": 10,
+						"coinPrice": 720,
+						"gemPrice": 12
+					},
+					{
+						"minLevel": 11,
+						"maxLevel": 20,
+						"coinPrice": 980,
+						"gemPrice": 13
+					},
+					{
+						"minLevel": 21,
+						"maxLevel": 30,
+						"coinPrice": 1300,
+						"gemPrice": 15
+					}
+				],
+				"grantItemId": "pot_echphieuluu",
+				"quantity": 1,
+				"coinPrice": 760,
+				"gemPrice": 13
 			}
 		],
 		"seed": [

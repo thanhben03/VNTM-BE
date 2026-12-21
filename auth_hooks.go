@@ -96,6 +96,11 @@ func handleAfterAuthenticate(
 		if err := touchPlayerSocialLastActive(ctx, nk, userID, friendNowFn()); err != nil {
 			logger.Warn("Touch player social profile failed for user %s: %v", userID, err)
 		}
+		if res, _, err := readPlayerResources(ctx, nk, userID); err == nil {
+			syncPlayerLevelLeaderboard(ctx, logger, nk, userID, "", res)
+		} else {
+			logger.Warn("Sync level leaderboard skipped for user %s: %v", userID, err)
+		}
 		return nil
 	}
 
@@ -130,6 +135,7 @@ func handleAfterAuthenticate(
 	if _, err := ensurePlayerSocialProfile(ctx, nk, userID, friendNowFn()); err != nil {
 		logger.Warn("Init player social profile failed for user %s: %v", userID, err)
 	}
+	syncPlayerLevelLeaderboard(ctx, logger, nk, userID, "", defaultPlayerResources())
 
 	logger.Info("Initialized default resources, inventory, garden, cloud layers, decor, pets, and social profile for user %s", userID)
 	return nil

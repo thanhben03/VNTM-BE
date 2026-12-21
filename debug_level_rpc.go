@@ -102,6 +102,7 @@ func DebugLevelUpRPC(
 		logger.Error("storage write debug level up: %v", err)
 		return "", runtime.NewError("failed to save debug level up", 13)
 	}
+	syncPlayerLevelLeaderboard(ctx, logger, nk, userID, "", resources)
 
 	raw, err := json.Marshal(debugLevelUpResponse{
 		Inventory: normalizePlayerInventory(inv),

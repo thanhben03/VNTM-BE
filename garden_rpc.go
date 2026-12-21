@@ -1080,6 +1080,9 @@ func HarvestPlantInPotRPC(
 	if len(walletResults) > 0 {
 		resourcesCopy = applyWalletToResources(resourcesCopy, walletResults[0].Updated)
 	}
+	if reward.ExpReward > 0 {
+		syncPlayerLevelLeaderboard(ctx, logger, nk, userID, "", resourcesCopy)
+	}
 	var coinReward *harvestCoinReward
 	if reward.CoinCount > 0 {
 		coinReward = &harvestCoinReward{Count: reward.CoinCount, Amount: reward.CoinAmount}

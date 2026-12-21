@@ -354,6 +354,9 @@ func attemptDailyQuestClaim(
 	if len(walletResults) > 0 {
 		resourcesCopy = applyWalletToResources(resourcesCopy, walletResults[0].Updated)
 	}
+	if resourcesChanged {
+		syncPlayerLevelLeaderboard(ctx, nil, nk, userID, "", resourcesCopy)
+	}
 
 	return dailyQuestClaimResponse{
 		State:          buildDailyQuestStateResponse(day, recordCopy, now),

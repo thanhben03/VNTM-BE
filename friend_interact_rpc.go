@@ -263,6 +263,9 @@ func commitCallerRewardAndDaily(
 	if _, _, err := nk.MultiUpdate(ctx, nil, writes, nil, walletUpdates, true); err != nil {
 		return nil, nil, nil, err
 	}
+	if resourcesChanged {
+		syncPlayerLevelLeaderboard(ctx, nil, nk, callerID, "", resources)
+	}
 
 	decoratedRes := decoratePlayerResources(resources)
 	var outInv *PlayerInventory

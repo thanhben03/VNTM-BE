@@ -11,6 +11,10 @@ import (
 
 type harvestBugStorage struct{ fertilizerStorage }
 
+func (s *harvestBugStorage) LeaderboardRecordWrite(_ context.Context, id, ownerID, _ string, score, subscore int64, _ map[string]interface{}, _ *int) (*api.LeaderboardRecord, error) {
+	return &api.LeaderboardRecord{LeaderboardId: id, OwnerId: ownerID, Score: score, Subscore: subscore}, nil
+}
+
 func (s *harvestBugStorage) StorageRead(_ context.Context, reads []*runtime.StorageRead) ([]*api.StorageObject, error) {
 	var result []*api.StorageObject
 	for _, read := range reads {

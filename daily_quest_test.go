@@ -42,6 +42,10 @@ func (s *dqMemoryStore) nextVersion() string {
 	return "v" + strconv.Itoa(s.verSeq)
 }
 
+func (s *dqMemoryStore) LeaderboardRecordWrite(_ context.Context, id, ownerID, _ string, score, subscore int64, _ map[string]interface{}, _ *int) (*api.LeaderboardRecord, error) {
+	return &api.LeaderboardRecord{LeaderboardId: id, OwnerId: ownerID, Score: score, Subscore: subscore}, nil
+}
+
 func (s *dqMemoryStore) putObject(collection, key, userID string, value interface{}) {
 	raw, err := json.Marshal(value)
 	if err != nil {

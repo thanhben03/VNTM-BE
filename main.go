@@ -51,6 +51,9 @@ func InitModule(
 	if err := bootstrapCloudUnlockConfig(ctx, nk); err != nil {
 		return err
 	}
+	if err := bootstrapLevelLeaderboard(ctx, logger, db, nk); err != nil {
+		return err
+	}
 
 	err := initializer.RegisterRpc("ping", PingRPC)
 	if err != nil {
@@ -61,6 +64,9 @@ func InitModule(
 		return err
 	}
 	if err := initializer.RegisterRpc("get_player_resources", GetPlayerResourcesRPC); err != nil {
+		return err
+	}
+	if err := initializer.RegisterRpc("get_level_leaderboard", GetLevelLeaderboardRPC); err != nil {
 		return err
 	}
 	if err := initializer.RegisterRpc("update_player_display_name", UpdatePlayerDisplayNameRPC); err != nil {

@@ -37,6 +37,10 @@ func newFriendMockNakama() *friendMockNakama {
 	}
 }
 
+func (m *friendMockNakama) LeaderboardRecordWrite(_ context.Context, id, ownerID, _ string, score, subscore int64, _ map[string]interface{}, _ *int) (*api.LeaderboardRecord, error) {
+	return &api.LeaderboardRecord{LeaderboardId: id, OwnerId: ownerID, Score: score, Subscore: subscore}, nil
+}
+
 func (m *friendMockNakama) addUser(id, username, displayName string, online bool, level int) {
 	m.users[id] = &api.User{
 		Id:          id,
